@@ -13,6 +13,7 @@ def site(request):
             "hostname": config.SITE_HOSTNAME,
             "language": config.SITE_LANGUAGE,
             "theme_color": config.SITE_THEME_COLOR,
+            "avatar_url": config.SITE_AVATAR_URL,
             "source_url": config.SOURCE_URL,
             "author_url": config.AUTHOR_URL,
             "author_link_label": config.AUTHOR_LINK_LABEL,

@@ -57,6 +57,12 @@ SITE_AUTHOR = _str("SITE_AUTHOR", "ZIUGOD")
 SITE_HOSTNAME = _str("SITE_HOSTNAME", "localhost")  # the "@localhost" in prompts
 SITE_LANGUAGE = _str("SITE_LANGUAGE", "pt-BR")  # <html lang="...">
 SITE_THEME_COLOR = _str("SITE_THEME_COLOR", "#000000")
+# Header avatar (links to the home page). `s=144` asks GitHub for 2x the 72px
+# it is shown at, so it stays sharp on high-DPI screens.
+SITE_AVATAR_URL = _str(
+    "SITE_AVATAR_URL",
+    "https://avatars.githubusercontent.com/u/34385377?v=4&s=144",
+)
 SOURCE_URL = _str("SOURCE_URL", "https://github.com/ZIUGOD/ziugod.sh")
 AUTHOR_URL = _str("AUTHOR_URL", "https://github.com/ZIUGOD")
 AUTHOR_LINK_LABEL = _str("AUTHOR_LINK_LABEL", "ZIUGOD")

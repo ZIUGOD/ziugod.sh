@@ -29,7 +29,7 @@ The look is dark, phosphor green, with violet, cyan, amber and red as accents. I
 | Frontend | Server-rendered templates, Bootstrap 5.3 for the grid and base components, hand-written CSS and a few lines of vanilla JavaScript |
 | Static files | WhiteNoise with compressed, hashed file names |
 | Serving | Gunicorn |
-| Quality | 113 automated tests, `djlint` for templates, Django system checks, GitHub Actions on Python 3.12 and 3.13 |
+| Quality | 116 automated tests, `djlint` for templates, Django system checks, GitHub Actions on Python 3.12 and 3.13 |
 
 ### Project layout
 

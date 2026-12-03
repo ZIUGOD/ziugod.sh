@@ -5,8 +5,10 @@
             <a href="/"
                class="d-flex align-items-center gap-3 text-decoration-none shadow border border-success rounded-circle"
                aria-label="Home">
-                <img src="{% static 'core/images/logo.png' %}"
-                     alt="Site avatar"
+                <img src="{{ site.avatar_url }}"
+                     alt="{{ site.author }} avatar, go to home page"
+                     referrerpolicy="no-referrer"
+                     decoding="async"
                      class="no-select rounded-circle"
                      width="72"
                      height="72" />
