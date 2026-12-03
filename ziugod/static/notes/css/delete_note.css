@@ -1,28 +1,21 @@
-:root {
-    --delete-purple: #9b5cff;
-    --delete-purple-soft: #b47aff;
-    --delete-purple-rgb: 155, 92, 255;
-    --delete-red-rgb: 255, 92, 108;
-}
-
 /* Main terminal */
 
 section[aria-labelledby="delete-note-title"]>div {
     position: relative;
     overflow: hidden;
-    border-color: rgba(var(--delete-red-rgb), 0.72) !important;
+    border-color: rgba(var(--terminal-red-rgb), 0.72) !important;
     background:
         radial-gradient(circle at top right,
-            rgba(var(--delete-red-rgb), 0.09),
+            rgba(var(--terminal-red-rgb), 0.09),
             transparent 24rem),
         radial-gradient(circle at bottom left,
-            rgba(var(--delete-purple-rgb), 0.06),
+            rgba(var(--terminal-purple-rgb), 0.06),
             transparent 28rem),
         var(--terminal-surface) !important;
     box-shadow:
-        0 0 0 1px rgba(var(--delete-red-rgb), 0.05),
+        0 0 0 1px rgba(var(--terminal-red-rgb), 0.05),
         0 1rem 3rem rgba(0, 0, 0, 0.68),
-        0 0 2rem rgba(var(--delete-red-rgb), 0.06) !important;
+        0 0 2rem rgba(var(--terminal-red-rgb), 0.06) !important;
 }
 
 section[aria-labelledby="delete-note-title"]>div::before {
@@ -47,11 +40,11 @@ section[aria-labelledby="delete-note-title"]>div>* {
 
 section[aria-labelledby="delete-note-title"]>div>div:first-child {
     min-height: 2.65rem;
-    border-bottom-color: rgba(var(--delete-red-rgb), 0.55) !important;
+    border-bottom-color: rgba(var(--terminal-red-rgb), 0.55) !important;
     background:
         linear-gradient(90deg,
-            rgba(var(--delete-red-rgb), 0.05),
-            rgba(var(--delete-purple-rgb), 0.045));
+            rgba(var(--terminal-red-rgb), 0.05),
+            rgba(var(--terminal-purple-rgb), 0.045));
 }
 
 section[aria-labelledby="delete-note-title"]>div>div:first-child>span[aria-hidden="true"] {
@@ -63,7 +56,7 @@ section[aria-labelledby="delete-note-title"]>div>div:first-child>span[aria-hidde
 
 #delete-note-title {
     padding-bottom: 1rem;
-    border-bottom: 1px dashed rgba(var(--delete-red-rgb), 0.2);
+    border-bottom: 1px dashed rgba(var(--terminal-red-rgb), 0.2);
     letter-spacing: 0.01em;
 }
 
@@ -72,8 +65,8 @@ section[aria-labelledby="delete-note-title"]>div>div:first-child>span[aria-hidde
 }
 
 #delete-note-title .text-primary {
-    color: var(--delete-purple-soft) !important;
-    text-shadow: 0 0 0.7rem rgba(var(--delete-purple-rgb), 0.22);
+    color: var(--terminal-purple-soft) !important;
+    text-shadow: 0 0 0.7rem rgba(var(--terminal-purple-rgb), 0.22);
 }
 
 #delete-note-title::after {
@@ -82,26 +75,26 @@ section[aria-labelledby="delete-note-title"]>div>div:first-child>span[aria-hidde
     margin-left: 0.35rem;
     color: var(--terminal-red);
     font-weight: 700;
-    text-shadow: 0 0 0.6rem rgba(var(--delete-red-rgb), 0.6);
+    text-shadow: 0 0 0.6rem rgba(var(--terminal-red-rgb), 0.6);
     animation: delete-terminal-cursor 0.9s steps(1, end) infinite;
 }
 
 /* rm prompt */
 
 section[aria-labelledby="delete-note-title"] .text-danger {
-    text-shadow: 0 0 0.65rem rgba(var(--delete-red-rgb), 0.18);
+    text-shadow: 0 0 0.65rem rgba(var(--terminal-red-rgb), 0.18);
 }
 
 /* Target summary */
 
 #delete-note-summary {
     position: relative;
-    padding: 1rem 1rem 1rem 1.25rem !important;
-    border-left-color: rgba(var(--delete-red-rgb), 0.75) !important;
+    padding: 1.1rem 1rem 1rem !important;
+    border-color: rgba(var(--terminal-red-rgb), 0.55) !important;
     background:
         linear-gradient(90deg,
-            rgba(var(--delete-red-rgb), 0.06),
-            rgba(var(--delete-purple-rgb), 0.025),
+            rgba(var(--terminal-red-rgb), 0.06),
+            rgba(var(--terminal-purple-rgb), 0.025),
             transparent);
 }
 
@@ -137,12 +130,12 @@ section[aria-labelledby="delete-note-title"] .text-danger {
 #delete-warning {
     display: inline-block;
     padding: 0.45rem 0.65rem;
-    border: 1px solid rgba(255, 209, 102, 0.22);
+    border: 1px solid rgba(var(--terminal-amber-rgb), 0.22);
     border-radius: 0.4rem;
-    background: rgba(255, 209, 102, 0.035);
+    background: rgba(var(--terminal-amber-rgb), 0.035);
     font-size: 0.85rem;
     letter-spacing: 0.02em;
-    text-shadow: 0 0 0.6rem rgba(255, 209, 102, 0.18);
+    text-shadow: 0 0 0.6rem rgba(var(--terminal-amber-rgb), 0.18);
 }
 
 /* Actions */
@@ -155,29 +148,11 @@ section[aria-labelledby="delete-note-title"] .btn {
         color 140ms ease,
         background-color 140ms ease,
         border-color 140ms ease,
-        box-shadow 140ms ease,
-        transform 140ms ease;
-}
-
-section[aria-labelledby="delete-note-title"] .btn:hover {
-    transform: translateY(-1px);
+        box-shadow 140ms ease;
 }
 
 #confirm-delete {
     position: relative;
-}
-
-#confirm-delete:hover {
-    box-shadow:
-        0 0 0 1px rgba(var(--delete-red-rgb), 0.18),
-        0 0 1rem rgba(var(--delete-red-rgb), 0.22);
-}
-
-section[aria-labelledby="delete-note-title"] .btn-outline-secondary:hover {
-    border-color: var(--delete-purple-soft);
-    background-color: rgba(var(--delete-purple-rgb), 0.08);
-    color: var(--delete-purple-soft);
-    box-shadow: 0 0 0.8rem rgba(var(--delete-purple-rgb), 0.12);
 }
 
 /* Subtle danger glow */
@@ -190,7 +165,7 @@ section[aria-labelledby="delete-note-title"] form::before {
     width: 8rem;
     height: 1px;
     background: linear-gradient(90deg,
-            rgba(var(--delete-red-rgb), 0.5),
+            rgba(var(--terminal-red-rgb), 0.5),
             transparent);
 }
 
@@ -227,8 +202,7 @@ section[aria-labelledby="delete-note-title"] form {
     }
 
     #delete-note-summary {
-        padding: 0.85rem !important;
-        padding-left: 1rem !important;
+        padding: 1rem 0.85rem 0.85rem !important;
     }
 
     section[aria-labelledby="delete-note-title"] form {

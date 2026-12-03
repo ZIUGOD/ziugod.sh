@@ -5,11 +5,11 @@
             <a href="/"
                class="d-flex align-items-center gap-3 text-decoration-none shadow border border-success rounded-circle"
                aria-label="Home">
-                <img src="{% static 'notes/images/logo.png' %}"
+                <img src="{% static 'core/images/logo.png' %}"
                      alt="Site avatar"
                      class="no-select rounded-circle"
-                     width="144"
-                     height="144" />
+                     width="72"
+                     height="72" />
             </a>
             <div class="d-flex flex-column">
                 <div class="text-success fw-bold">
@@ -23,7 +23,7 @@
                         GUEST://NOTES
                     {% endif %}
                 </div>
-                <small class="text-secondary">personal knowledge system</small>
+                <small class="text-secondary">{{ site.tagline }}</small>
             </div>
         </div>
         <nav class="text-center text-md-end" aria-label="User navigation">
@@ -38,10 +38,11 @@
                             {% else %}
                                 user
                             {% endif %}
-                        </span><span class="text-secondary">@localhost:</span><span class="text-primary">~</span><span class="text-secondary">$</span>
+                        </span><span class="text-secondary">@{{ site.hostname }}:</span><span class="text-primary">~</span><span class="text-secondary">$</span>
                         whoami
                         <div class="small text-light">
-                            {{ user.username }}
+                            <a href="{% url 'profile' user.username %}"
+                               class="link-light text-decoration-none">{{ user.username }}</a>
                             {% if user.is_superuser %}
                                 <span class="text-danger">[uid=0 | god_mode]</span>
                             {% elif user.is_staff %}
@@ -57,10 +58,11 @@
                                class="btn btn-sm btn-outline-success rounded-3">[+] new_note</a>
                             <form method="post" action="{% url 'logout' %}">
                                 {% csrf_token %}
-                                <button type="submit" class="btn btn-sm btn-outline-danger rounded-3">[x] logout</button>
+                                <button type="submit"
+                                        class="btn btn-sm btn-outline-danger rounded-3">[x] logout</button>
                             </form>
                         </div>
-                        {% if admin.is_staff %}
+                        {% if user.is_staff %}
                             <div class="header-admin-row">
                                 <a href="{% url 'admin:index' %}"
                                    class="btn btn-sm btn-outline-warning rounded-3 admin-console-link"
@@ -73,7 +75,7 @@
                 </div>
             {% else %}
                 <div class="mb-3">
-                    <span class="text-success">guest</span><span class="text-secondary">@localhost:</span><span class="text-primary">~</span><span class="text-secondary">$</span>
+                    <span class="text-success">guest</span><span class="text-secondary">@{{ site.hostname }}:</span><span class="text-primary">~</span><span class="text-secondary">$</span>
                     session --status
                     <div class="small text-warning">anonymous [read-only]</div>
                 </div>

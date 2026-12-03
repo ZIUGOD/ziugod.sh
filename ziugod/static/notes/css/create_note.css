@@ -1,9 +1,3 @@
-:root {
-    --note-purple: #9b5cff;
-    --note-purple-soft: #b47aff;
-    --note-purple-rgb: 155, 92, 255;
-}
-
 /* Main terminal */
 
 #create-note-title {
@@ -16,7 +10,7 @@ section[aria-labelledby="create-note-title"]>div {
     border-color: rgba(var(--terminal-green-rgb), 0.65) !important;
     background:
         radial-gradient(circle at top right,
-            rgba(var(--note-purple-rgb), 0.09),
+            rgba(var(--terminal-purple-rgb), 0.09),
             transparent 26rem),
         radial-gradient(circle at bottom left,
             rgba(var(--terminal-green-rgb), 0.045),
@@ -25,7 +19,7 @@ section[aria-labelledby="create-note-title"]>div {
     box-shadow:
         0 0 0 1px rgba(var(--terminal-green-rgb), 0.04),
         0 1rem 3rem rgba(0, 0, 0, 0.65),
-        0 0 2rem rgba(var(--note-purple-rgb), 0.055) !important;
+        0 0 2rem rgba(var(--terminal-purple-rgb), 0.055) !important;
 }
 
 section[aria-labelledby="create-note-title"]>div::before {
@@ -53,7 +47,7 @@ section[aria-labelledby="create-note-title"]>div>div:first-child {
     background:
         linear-gradient(90deg,
             rgba(var(--terminal-green-rgb), 0.035),
-            rgba(var(--note-purple-rgb), 0.055));
+            rgba(var(--terminal-purple-rgb), 0.055));
     border-bottom-color: rgba(var(--terminal-green-rgb), 0.5) !important;
 }
 
@@ -75,8 +69,8 @@ section[aria-labelledby="create-note-title"]>div>div:first-child>span[aria-hidde
 }
 
 #create-note-title .text-primary {
-    color: var(--note-purple-soft) !important;
-    text-shadow: 0 0 0.7rem rgba(var(--note-purple-rgb), 0.24);
+    color: var(--terminal-purple-soft) !important;
+    text-shadow: 0 0 0.7rem rgba(var(--terminal-purple-rgb), 0.24);
 }
 
 #create-note-title::after {
@@ -113,7 +107,7 @@ section[aria-labelledby="create-note-title"] .form-control {
     background:
         linear-gradient(90deg,
             rgba(var(--terminal-green-rgb), 0.015),
-            rgba(var(--note-purple-rgb), 0.015)),
+            rgba(var(--terminal-purple-rgb), 0.015)),
         var(--terminal-surface);
     color: var(--terminal-text);
     font-family: inherit;
@@ -149,7 +143,7 @@ section[aria-labelledby="create-note-title"] textarea.form-control {
 
 section[aria-labelledby="create-note-title"] .form-control::selection {
     color: #000;
-    background: var(--note-purple-soft);
+    background: var(--terminal-purple-soft);
 }
 
 /* Errors */
@@ -168,7 +162,7 @@ section[aria-labelledby="create-note-title"] .errorlist li::before {
 }
 
 section[aria-labelledby="create-note-title"] .errorlist li {
-    text-shadow: 0 0 0.5rem rgba(255, 92, 108, 0.18);
+    text-shadow: 0 0 0.5rem rgba(var(--terminal-red-rgb), 0.18);
 }
 
 /* Buttons */
@@ -181,25 +175,7 @@ section[aria-labelledby="create-note-title"] .btn {
         color 140ms ease,
         background-color 140ms ease,
         border-color 140ms ease,
-        box-shadow 140ms ease,
-        transform 140ms ease;
-}
-
-section[aria-labelledby="create-note-title"] .btn:hover {
-    transform: translateY(-1px);
-}
-
-section[aria-labelledby="create-note-title"] .btn-outline-success:hover {
-    box-shadow:
-        0 0 0 1px rgba(var(--terminal-green-rgb), 0.16),
-        0 0 1rem rgba(var(--terminal-green-rgb), 0.18);
-}
-
-section[aria-labelledby="create-note-title"] .btn-outline-secondary:hover {
-    border-color: var(--note-purple-soft);
-    background-color: rgba(var(--note-purple-rgb), 0.08);
-    color: var(--note-purple-soft);
-    box-shadow: 0 0 0.8rem rgba(var(--note-purple-rgb), 0.12);
+        box-shadow 140ms ease;
 }
 
 /* Editor details */

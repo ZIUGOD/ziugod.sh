@@ -1,4 +1,4 @@
-{% extends "components/base.html" %}
+{% extends "base.html" %}
 {% load static %}
 {% block title %}— authenticate{% endblock %}
 {% block head %}
@@ -11,12 +11,12 @@
                 <span class="text-danger no-select" aria-hidden="true">●</span>
                 <span class="text-warning no-select" aria-hidden="true">●</span>
                 <span class="text-success no-select" aria-hidden="true">●</span>
-                <span class="ms-2 small text-secondary">auth://localhost — secure session</span>
+                <span class="ms-2 small text-secondary">auth://{{ site.hostname }} — secure session</span>
             </div>
             <div class="p-4 p-md-5">
                 <header class="mb-5">
                     <h1 id="login-title" class="h5 mb-2 text-light">
-                        <span class="text-success">guest@localhost</span><span class="text-secondary">:</span><span class="login-path">~</span><span class="text-secondary">$</span>
+                        <span class="text-success">guest@{{ site.hostname }}</span><span class="text-secondary">:</span><span class="login-path">~</span><span class="text-secondary">$</span>
                         authenticate --interactive
                     </h1>
                 </header>

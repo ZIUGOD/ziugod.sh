@@ -2,7 +2,7 @@
     <div class="d-flex flex-column flex-md-row align-items-center gap-2 pt-3 border-top border-secondary small text-secondary">
         <div class="flex-fill text-center text-md-start">
             © {% now "Y" %}
-            <a href="https://github.com/ZIUGOD/ziugod.sh"
+            <a href="{{ site.source_url }}"
                class="link-success text-decoration-none"
                target="_blank"
                rel="noopener noreferrer">[source]</a>
@@ -12,10 +12,10 @@
             notes.service: <span class="text-success">online</span>
         </div>
         <nav class="flex-fill text-center text-md-end" aria-label="External links">
-            <a href="https://github.com/ZIUGOD"
+            <a href="{{ site.author_url }}"
                class="link-info text-decoration-none"
                target="_blank"
-               rel="noopener noreferrer">ZIUGOD</a>
+               rel="noopener noreferrer">{{ site.author_link_label }}</a>
         </nav>
     </div>
 </footer>

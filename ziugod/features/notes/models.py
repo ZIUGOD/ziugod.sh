@@ -1,16 +1,24 @@
 import datetime
 
-from django.contrib.auth import get_user_model
+from django.conf import settings
 from django.db import models
 from django.urls import reverse
 from django.utils import timezone
 
+from core import config
+
+# Editable in core/config.py (or via environment variables).
+TITLE_MAX_LENGTH = config.NOTE_TITLE_MAX_LENGTH
+SUMMARY_LENGTH = config.NOTE_SUMMARY_LENGTH
+RECENT_DAYS = config.NOTE_RECENT_DAYS
+STATUS_MAX_LENGTH = config.STATUS_MAX_LENGTH
+
 
 class Note(models.Model):
     title = models.CharField(
-        max_length=128,
+        max_length=TITLE_MAX_LENGTH,
         unique=True,
-        help_text="Note title (Max. length: 128)",
+        help_text=f"Note title (Max. length: {TITLE_MAX_LENGTH})",
     )
 
     content = models.TextField(
@@ -28,63 +36,74 @@ class Note(models.Model):
     )
 
     author = models.ForeignKey(
-        get_user_model(),
+        settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
         related_name="notes",
     )
 
-    # Representation methods
-
-    def __str__(self):
-        return self.title
-
-    def __repr__(self):
-        return self.title
-
-    def __len__(self):
-        return len(self.content)
-
-    def __iter__(self):
-        for word in self.content.split():
-            yield word
-
-    # Note analysis methods
-
-    def age(self):
-        delta = timezone.now().replace(microsecond=0) - self.created_at.replace(
-            microsecond=0
-        )
-
-        hours, remainder = divmod(delta.seconds, 3600)
-        minutes, seconds = divmod(remainder, 60)
-
-        return f"{hours:02}h {minutes:02}m {seconds:02}s"
-
-    def note_summary(self):
-        return self.content[:50] + "..." if len(self.content) > 50 else self.content
-
-    def was_published_recently(self):
-        now = timezone.now()
-        return now - datetime.timedelta(days=3) <= self.created_at <= now
-
-    # URL methods
-
-    def get_absolute_url(self):
-        return reverse("read_note", args=[str(self.id)])
-
     class Meta:
-        ordering = ["-created_at"]
+        # "-pk" is a tie-breaker: without it, notes sharing the same
+        # created_at could be duplicated/skipped across pages.
+        ordering = ["-created_at", "-pk"]
+        indexes = [
+            models.Index(fields=["-created_at"], name="notes_created_at_idx"),
+        ]
         verbose_name = "Note"
         verbose_name_plural = "Notes"
         db_table = "notes"
 
-    @classmethod
-    def create(cls, title, content, author):
-        note = cls(
-            title=title,
-            content=content,
-            author=author,
-        )
-        note.save()
+    def __str__(self):
+        return self.title
 
-        return note
+    def age(self):
+        """Return the time since creation formatted as 'Dd HHh MMm SSs'."""
+        delta = timezone.now() - self.created_at
+        total_seconds = int(delta.total_seconds())
+
+        days, remainder = divmod(total_seconds, 86400)
+        hours, remainder = divmod(remainder, 3600)
+        minutes, seconds = divmod(remainder, 60)
+
+        return f"{days}d {hours:02}h {minutes:02}m {seconds:02}s"
+
+    def note_summary(self):
+        if len(self.content) > SUMMARY_LENGTH:
+            return self.content[:SUMMARY_LENGTH] + "..."
+        return self.content
+
+    def was_published_recently(self):
+        now = timezone.now()
+        return now - datetime.timedelta(days=RECENT_DAYS) <= self.created_at <= now
+
+    def get_absolute_url(self):
+        return reverse("read_note", args=[self.pk])
+
+
+class Profile(models.Model):
+    """Optional public status/description of a user.
+
+    There is intentionally no default value: a row only exists while the user
+    has a status set. Clearing the status deletes the row.
+    """
+
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="profile",
+    )
+
+    status = models.CharField(
+        max_length=STATUS_MAX_LENGTH,
+        help_text=f"Short status/description (Max. length: {STATUS_MAX_LENGTH})",
+    )
+
+    updated_at = models.DateTimeField(
+        auto_now=True,
+        help_text="The moment the status was last updated.",
+    )
+
+    class Meta:
+        db_table = "profiles"
+
+    def __str__(self):
+        return f"{self.user}: {self.status}"

@@ -1,9 +1,3 @@
-:root {
-    --read-purple: #9b5cff;
-    --read-purple-soft: #b47aff;
-    --read-purple-rgb: 155, 92, 255;
-}
-
 /* Main terminal */
 
 article[aria-labelledby="note-title"]>div {
@@ -12,7 +6,7 @@ article[aria-labelledby="note-title"]>div {
     border-color: rgba(var(--terminal-green-rgb), 0.62) !important;
     background:
         radial-gradient(circle at top right,
-            rgba(var(--read-purple-rgb), 0.085),
+            rgba(var(--terminal-purple-rgb), 0.085),
             transparent 26rem),
         radial-gradient(circle at bottom left,
             rgba(var(--terminal-green-rgb), 0.045),
@@ -21,7 +15,7 @@ article[aria-labelledby="note-title"]>div {
     box-shadow:
         0 0 0 1px rgba(var(--terminal-green-rgb), 0.045),
         0 1rem 3rem rgba(0, 0, 0, 0.68),
-        0 0 2rem rgba(var(--read-purple-rgb), 0.055) !important;
+        0 0 2rem rgba(var(--terminal-purple-rgb), 0.055) !important;
 }
 
 article[aria-labelledby="note-title"]>div::before {
@@ -50,7 +44,7 @@ article[aria-labelledby="note-title"]>div>header:first-child {
     background:
         linear-gradient(90deg,
             rgba(var(--terminal-green-rgb), 0.035),
-            rgba(var(--read-purple-rgb), 0.055));
+            rgba(var(--terminal-purple-rgb), 0.055));
 }
 
 article[aria-labelledby="note-title"]>div>header:first-child>span[aria-hidden="true"] {
@@ -71,8 +65,8 @@ article[aria-labelledby="note-title"] .p-5>.my-3 .text-success {
 }
 
 article[aria-labelledby="note-title"] .p-5>.my-3 .text-primary {
-    color: var(--read-purple-soft) !important;
-    text-shadow: 0 0 0.7rem rgba(var(--read-purple-rgb), 0.22);
+    color: var(--terminal-purple-soft) !important;
+    text-shadow: 0 0 0.7rem rgba(var(--terminal-purple-rgb), 0.22);
 }
 
 article[aria-labelledby="note-title"] .p-5>.my-3::after {
@@ -96,8 +90,8 @@ article[aria-labelledby="note-title"] .p-5>.my-3::after {
 #note-title .text-success {
     display: inline-block;
     margin-right: 0.2rem;
-    color: var(--read-purple-soft) !important;
-    text-shadow: 0 0 0.8rem rgba(var(--read-purple-rgb), 0.3);
+    color: var(--terminal-purple-soft) !important;
+    text-shadow: 0 0 0.8rem rgba(var(--terminal-purple-rgb), 0.3);
 }
 
 article[aria-labelledby="note-title"] header.mb-4 {
@@ -113,7 +107,7 @@ article[aria-labelledby="note-title"] header.mb-4::after {
     width: 8rem;
     height: 1px;
     background: linear-gradient(90deg,
-            var(--read-purple-soft),
+            var(--terminal-purple-soft),
             rgba(var(--terminal-green-rgb), 0.55),
             transparent);
 }
@@ -123,6 +117,7 @@ article[aria-labelledby="note-title"] header.mb-4::after {
 article[aria-labelledby="note-title"] .lh-lg {
     position: relative;
     color: var(--terminal-text) !important;
+    max-width: 72ch;
     font-size: 1rem;
     line-height: 1.85 !important;
     letter-spacing: 0.005em;
@@ -130,7 +125,7 @@ article[aria-labelledby="note-title"] .lh-lg {
 
 article[aria-labelledby="note-title"] .lh-lg::selection {
     color: #000;
-    background-color: var(--read-purple-soft);
+    background-color: var(--terminal-purple-soft);
 }
 
 /* Stats */
@@ -172,37 +167,7 @@ article[aria-labelledby="note-title"] .btn {
         color 140ms ease,
         background-color 140ms ease,
         border-color 140ms ease,
-        box-shadow 140ms ease,
-        transform 140ms ease;
-}
-
-article[aria-labelledby="note-title"] .btn:hover {
-    transform: translateY(-1px);
-}
-
-/* Back */
-
-article[aria-labelledby="note-title"] .btn-outline-secondary:hover {
-    border-color: var(--read-purple-soft);
-    background-color: rgba(var(--read-purple-rgb), 0.075);
-    color: var(--read-purple-soft);
-    box-shadow: 0 0 0.8rem rgba(var(--read-purple-rgb), 0.12);
-}
-
-/* Edit */
-
-article[aria-labelledby="note-title"] .btn-outline-warning:hover {
-    box-shadow:
-        0 0 0 1px rgba(255, 209, 102, 0.15),
-        0 0 1rem rgba(255, 209, 102, 0.18);
-}
-
-/* Delete */
-
-article[aria-labelledby="note-title"] .btn-outline-danger:hover {
-    box-shadow:
-        0 0 0 1px rgba(255, 92, 108, 0.15),
-        0 0 1rem rgba(255, 92, 108, 0.18);
+        box-shadow 140ms ease;
 }
 
 /* Cursor */

@@ -1,27 +1,128 @@
-from django.conf import settings  # type: ignore
-from django.shortcuts import redirect, render, get_object_or_404  # type: ignore
-from django.contrib.auth.decorators import login_required, login_not_required  # type: ignore
-from django.template import context
-from django.views.decorators.http import require_GET, require_POST
-from django.contrib.auth import authenticate, login, logout  # type: ignore
-from django.http import Http404, HttpResponse, request  # type: ignore
-from django.views.decorators.http import require_safe
-from features.notes.forms import NoteForm  # type: ignore
-from .models import Note
+from django.contrib.auth import get_user_model
+from django.contrib.auth.decorators import login_required
+from django.core.exceptions import PermissionDenied
+from django.core.paginator import EmptyPage, PageNotAnInteger, Paginator
+from django.db.models import Max
+from django.http import Http404
+from django.shortcuts import get_object_or_404, redirect, render
+from django.views.decorators.http import require_http_methods, require_safe
+
+from core import config
+
+from .forms import NoteForm, StatusForm
+from .models import Note, Profile
+
+# Editable in core/config.py (or via environment variables).
+NOTES_PER_PAGE = config.NOTES_PER_PAGE
 
 
-@require_safe  # Allows only GET and HEAD requests, returning a 405 Method Not Allowed response for other methods
-@login_not_required
-def index(request):
-    context = {
-        "notes": Note.objects.order_by("-created_at"),
+def _paginate(request, queryset):
+    """Paginate `queryset` and return the template context for the note list.
+
+    Invalid or out-of-range pages raise Http404. An empty queryset is valid
+    (page 1 with no items).
+    """
+    paginator = Paginator(queryset, NOTES_PER_PAGE)
+
+    try:
+        page_obj = paginator.page(request.GET.get("page", 1))
+    except (PageNotAnInteger, EmptyPage):
+        raise Http404("Page not found.")
+
+    return {
+        "notes": page_obj,
+        "page_obj": page_obj,
+        "paginator": paginator,
+        "page_range": paginator.get_elided_page_range(
+            page_obj.number,
+            on_each_side=config.PAGINATION_ON_EACH_SIDE,
+            on_ends=config.PAGINATION_ON_ENDS,
+        ),
     }
-    return render(request, "index.html", context)
+
+
+@require_safe
+def index(request):
+    # The listing only needs these fields; `content` can be large, so it is
+    # deferred to keep the page light (50 rows, 1 query + 1 COUNT).
+    notes = (
+        Note.objects.select_related("author")
+        .only("title", "created_at", "author", "author__username")
+        .order_by("-created_at", "-pk")
+    )
+    return render(request, "notes/index.html", _paginate(request, notes))
+
+
+@require_safe
+def profile(request, username):
+    """Public profile: basic account info and the user's notes (paginated).
+
+    Only public data is exposed (username, join date, notes); never the e-mail.
+    """
+    profile_user = get_object_or_404(
+        get_user_model().objects.select_related("profile"),
+        username=username,
+        is_active=True,
+    )
+    # No Profile row means no status (there is no default value).
+    profile_row = getattr(profile_user, "profile", None)
+
+    notes = (
+        Note.objects.filter(author=profile_user)
+        .only("title", "created_at", "author")
+        .order_by("-created_at", "-pk")
+    )
+    context = _paginate(request, notes)
+    context.update(
+        {
+            "profile_user": profile_user,
+            "status": profile_row.status if profile_row else None,
+            "status_updated_at": profile_row.updated_at if profile_row else None,
+            "last_note_at": Note.objects.filter(author=profile_user).aggregate(
+                last=Max("created_at")
+            )["last"],
+            "is_own_profile": request.user.pk == profile_user.pk,
+        }
+    )
+    return render(request, "notes/profile.html", context)
 
 
 @login_required
+@require_http_methods(["GET", "HEAD", "POST"])
+def edit_status(request):
+    """Set, update or clear the status of the logged-in user.
+
+    There is no username in the URL on purpose: this always acts on
+    request.user, so nobody can change another user's status.
+    """
+    current = Profile.objects.filter(user=request.user).first()
+
+    if request.method == "POST":
+        form = StatusForm(request.POST)
+
+        if form.is_valid():
+            status = form.cleaned_data["status"]
+
+            if status:
+                Profile.objects.update_or_create(
+                    user=request.user, defaults={"status": status}
+                )
+            else:
+                Profile.objects.filter(user=request.user).delete()
+
+            return redirect("profile", username=request.user.get_username())
+    else:
+        form = StatusForm(initial={"status": current.status if current else ""})
+
+    return render(
+        request, "notes/edit_status.html", {"form": form, "has_status": bool(current)}
+    )
+
+
+@login_required
+@require_http_methods(["GET", "HEAD", "POST"])
 def create_note(request):
-    if request.method == "POST":  # POSTing a new note
+    if request.method == "POST":
         form = NoteForm(request.POST)
 
         if form.is_valid():
@@ -29,34 +130,37 @@ def create_note(request):
             note.author = request.user
             note.save()
 
-            return redirect("index")
-
-    elif request.method == "GET":  # rendering the form to create a new note
+            return redirect("read_note", note_pk=note.pk)
+    else:
         form = NoteForm()
 
-        return render(request, "create_note.html", {"form": form})
-
-    else:  # request method is neither GET nor POST
-        return HttpResponse("Method not allowed", status=405)
+    return render(request, "notes/create_note.html", {"form": form})
 
 
-@login_not_required
+@require_safe
 def read_note(request, note_pk):
-    if request.method == "GET":
-        note = get_object_or_404(Note, pk=note_pk)  # the note itself
+    note = get_object_or_404(Note.objects.select_related("author"), pk=note_pk)
+    context = {
+        "note": note,
+        "is_author": request.user == note.author,
+    }
+    return render(request, "notes/read_note.html", context)
 
-        context = {"note": note}
-        context["is_author"] = request.user == note.author
 
-        return render(request, "read_note.html", context)
+def _get_owned_note_or_403(request, note_pk):
+    """Return the note if the current user is its author, else raise 403."""
+    note = get_object_or_404(Note, pk=note_pk)
 
-    else:
-        return HttpResponse("Method not allowed", status=405)
+    if note.author_id != request.user.pk:  # type: ignore[attr-defined]
+        raise PermissionDenied("You are not the author of this note.")
+
+    return note
 
 
 @login_required
+@require_http_methods(["GET", "HEAD", "POST"])
 def update_note(request, note_pk):
-    note = get_object_or_404(Note, pk=note_pk, author=request.user)  # the note itself
+    note = _get_owned_note_or_403(request, note_pk)
 
     if request.method == "POST":
         form = NoteForm(request.POST, instance=note)
@@ -64,36 +168,21 @@ def update_note(request, note_pk):
         if form.is_valid():
             note = form.save()
 
-            return redirect("read_note", note_pk=note.id)
-
-        else:
-            return render(request, "update_note.html", {"form": form, "note": note})
-
-    elif request.method == "GET":
-        form = NoteForm(instance=note)
-        context = {"form": form, "note": note}
-
-        return render(request, "update_note.html", context)
-
+            return redirect("read_note", note_pk=note.pk)
     else:
-        return HttpResponse("Method not allowed", status=405)
+        form = NoteForm(instance=note)
+
+    return render(request, "notes/update_note.html", {"form": form, "note": note})
 
 
 @login_required
+@require_http_methods(["GET", "HEAD", "POST"])
 def delete_note(request, note_pk):
-    note = get_object_or_404(Note, pk=note_pk)
+    note = _get_owned_note_or_403(request, note_pk)
 
     if request.method == "POST":
+        note.delete()
 
-        if request.user == note.author:
-            note.delete()  # deleting the note for real
+        return redirect("index")
 
-            return redirect("index")
-
-        else:
-            return HttpResponse(
-                "You are not authorized to delete this note.", status=403
-            )
-
-    else:
-        return render(request, "delete_note.html", {"note": note})
+    return render(request, "notes/delete_note.html", {"note": note})

@@ -1,21 +1,14 @@
 """Shared Django settings."""
 
-from os import getenv, path
-from pathlib import Path
+from core import config
 
-from dotenv import load_dotenv
+BASE_DIR = config.BASE_DIR
 
-BASE_DIR = Path(__file__).resolve().parent.parent.parent
+SECRET_KEY = config.SECRET_KEY
 
-load_dotenv(BASE_DIR / ".env")
+ALLOWED_HOSTS = list(config.ALLOWED_HOSTS)
 
-SECRET_KEY = getenv("SECRET_KEY")
-
-ALLOWED_HOSTS = [
-    host.strip() for host in getenv("ALLOWED_HOSTS", "").split(",") if host.strip()
-]
-
-print(f"ALLOWED_HOSTS: {ALLOWED_HOSTS}")
+CSRF_TRUSTED_ORIGINS = list(config.CSRF_TRUSTED_ORIGINS)
 
 INSTALLED_APPS = [
     "django.contrib.admin",
@@ -42,13 +35,14 @@ ROOT_URLCONF = "core.urls"
 TEMPLATES = [
     {
         "BACKEND": "django.template.backends.django.DjangoTemplates",
-        "DIRS": [path.join(BASE_DIR, "templates/")],
+        "DIRS": [BASE_DIR / "templates"],
         "APP_DIRS": True,
         "OPTIONS": {
             "context_processors": [
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
+                "core.context_processors.site",
             ],
         },
     },
@@ -59,11 +53,11 @@ WSGI_APPLICATION = "core.wsgi.application"
 DATABASES = {
     "default": {
         "ENGINE": "django.db.backends.sqlite3",
-        "NAME": BASE_DIR / "db.sqlite3",
+        "NAME": config.DATABASE_PATH,
     }
 }
 
-PASSWORD_RESET_TIMEOUT = 3600 * 24
+PASSWORD_RESET_TIMEOUT = config.PASSWORD_RESET_TIMEOUT
 
 AUTH_PASSWORD_VALIDATORS = [
     {
@@ -80,16 +74,36 @@ AUTH_PASSWORD_VALIDATORS = [
     },
 ]
 
-LANGUAGE_CODE = "en-us"
-TIME_ZONE = "America/Sao_Paulo"
+LANGUAGE_CODE = config.LANGUAGE_CODE
+TIME_ZONE = config.TIME_ZONE
 USE_TZ = True
 USE_I18N = True
 
 STATIC_URL = "static/"
-STATICFILES_DIRS = [BASE_DIR / "static/"]
+STATICFILES_DIRS = [BASE_DIR / "static"]
 STATIC_ROOT = BASE_DIR / "staticfiles"
 
 LOGIN_REDIRECT_URL = "index"
 LOGIN_URL = "login"
-LOGOUT_URL = "logout"
 LOGOUT_REDIRECT_URL = "login"
+
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "formatters": {
+        "default": {
+            "format": "{asctime} {levelname} {name}: {message}",
+            "style": "{",
+        },
+    },
+    "handlers": {
+        "console": {
+            "class": "logging.StreamHandler",
+            "formatter": "default",
+        },
+    },
+    "root": {
+        "handlers": ["console"],
+        "level": config.LOG_LEVEL,
+    },
+}

@@ -182,9 +182,9 @@ cython_debug/
 .abstra/
 
 # Visual Studio Code
-#  Visual Studio Code specific template is maintained in a separate VisualStudioCode.gitignore 
+#  Visual Studio Code specific template is maintained in a separate VisualStudioCode.gitignore
 #  that can be found at https://github.com/github/gitignore/blob/main/Global/VisualStudioCode.gitignore
-#  and can be added to the global gitignore or merged into this file. However, if you prefer, 
+#  and can be added to the global gitignore or merged into this file. However, if you prefer,
 #  you could uncomment the following to ignore the entire vscode folder
 # .vscode/
 
@@ -206,5 +206,76 @@ marimo/_static/
 marimo/_lsp/
 __marimo__/
 
+# Django collectstatic output
+ziugod/staticfiles/
+
+# Axet plugin local state
+.axet-plugin/
+
 # graphify-axet
 .graphify/
+
+
+# ---------------------------------------------------------------------------
+# Project hardening: secrets, local data, tooling and OS/editor noise
+# ---------------------------------------------------------------------------
+
+# Secrets and environment files (keep only the documented template)
+.env.*
+!.env.example
+*.pem
+*.key
+*.crt
+*.p12
+*.pfx
+id_rsa*
+id_ed25519*
+secrets/
+credentials*.json
+
+# Local databases, dumps and backups
+*.sqlite3
+*.sqlite3-journal
+*.sqlite
+*.db
+*.sql
+*.dump
+backup-*.sqlite3
+*.bak
+*.orig
+*.rej
+
+# Logs and temporary files
+*.log
+logs/
+tmp/
+*.tmp
+*.swp
+*.swo
+*~
+
+# Editors and IDEs
+.vscode/
+.idea/
+*.code-workspace
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Node tooling (not used by the app; avoids committing accidental installs)
+node_modules/
+
+# AI assistants and local agent tooling
+.claude/
+.cline/
+.cursor/
+.agents/
+.axet-plugin/
+.graphify/
+.graphifyignore
+.impeccable/
+
+# Generated at deploy time
+ziugod/staticfiles/

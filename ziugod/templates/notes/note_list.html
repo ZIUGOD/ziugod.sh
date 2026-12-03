@@ -1,0 +1,56 @@
+<ol class="notes-list list-unstyled mb-0" aria-label="Notes archive">
+    {% for note in notes %}
+        <li class="note-entry">
+            <div class="note-index no-select">{{ page_obj.start_index|add:forloop.counter0|stringformat:"02d" }}</div>
+            <div class="note-main">
+                <div class="note-heading">
+                    <span class="note-prompt" aria-hidden="true">#</span>
+                    <a href="{% url 'read_note' note.pk %}"
+                       class="note-link text-decoration-none">
+                        <span class="note-title">{{ note.title }}</span>
+                    </a>
+                    {% if note.was_published_recently %}<span class="note-new no-select">NEW</span>{% endif %}
+                </div>
+                <div class="note-meta">
+                    {% if not profile_user %}
+                        <a href="{% url 'profile' note.author.username %}"
+                           class="note-author text-decoration-none">{{ note.author }}</a>
+                        <span class="note-meta-separator" aria-hidden="true">·</span>
+                    {% endif %}
+                    <time datetime="{{ note.created_at|date:'c' }}">{{ note.created_at|date:"Y-m-d H:i" }}</time>
+                </div>
+            </div>
+            <span class="note-open no-select" aria-hidden="true">→</span>
+        </li>
+    {% empty %}
+        <li class="notes-empty text-center">
+            <div class="notes-empty-command">$ ls</div>
+            <p class="mb-1 text-secondary">directory is empty</p>
+            <small class="text-success">Process finished with exit code 0.</small>
+        </li>
+    {% endfor %}
+</ol>
+{% if page_obj.has_other_pages %}
+    <nav class="notes-pagination d-flex flex-wrap justify-content-center align-items-center gap-2 mt-4 pt-3 border-top border-secondary"
+         aria-label="Notes pagination">
+        {% if page_obj.has_previous %}
+            <a class="btn btn-sm btn-outline-secondary"
+               href="?page={{ page_obj.previous_page_number }}"
+               rel="prev">[prev]</a>
+        {% endif %}
+        {% for p in page_range %}
+            {% if p == page_obj.number %}
+                <span class="btn btn-sm btn-success disabled" aria-current="page">{{ p }}</span>
+            {% elif p == paginator.ELLIPSIS %}
+                <span class="text-secondary px-1" aria-hidden="true">…</span>
+            {% else %}
+                <a class="btn btn-sm btn-outline-success" href="?page={{ p }}">{{ p }}</a>
+            {% endif %}
+        {% endfor %}
+        {% if page_obj.has_next %}
+            <a class="btn btn-sm btn-outline-secondary"
+               href="?page={{ page_obj.next_page_number }}"
+               rel="next">[next]</a>
+        {% endif %}
+    </nav>
+{% endif %}
