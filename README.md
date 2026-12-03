@@ -29,7 +29,7 @@ The look is dark, phosphor green, with violet, cyan, amber and red as accents. I
 | Frontend | Server-rendered templates, Bootstrap 5.3 for the grid and base components, hand-written CSS and a few lines of vanilla JavaScript |
 | Static files | WhiteNoise with compressed, hashed file names |
 | Serving | Gunicorn |
-| Quality | 107 automated tests, `djlint` for templates, Django system checks, GitHub Actions on Python 3.12 and 3.13 |
+| Quality | 113 automated tests, `djlint` for templates, Django system checks, GitHub Actions on Python 3.12 and 3.13 |
 
 ### Project layout
 
@@ -67,9 +67,13 @@ There is no public sign-up. Accounts are created by the site owner.
 - **Central configuration.** One module defines every tunable value with validation, so an invalid setting stops the server with a clear message instead of failing later.
 - **Own error pages.** Custom 403, 404 and 500 pages in the same terminal style. The 500 page is standalone, so it still renders when the app is broken.
 
+## Deployment
+
+The project ships a container image, a load balancer friendly health check (`/healthz/`) and environment-driven configuration. See [docs/DEPLOY-AWS.md](docs/DEPLOY-AWS.md) for the architecture constraints (SQLite means a single instance with a persistent volume) and a deployment checklist.
+
 ## Roadmap
 
-Markdown support for notes is next: rendered safely on read, stored as plain text, with a live preview in the editor.
+Markdown support for notes is next: rendered safely on read, stored as plain text, with a live preview in the editor. See [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## License
 

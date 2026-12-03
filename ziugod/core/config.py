@@ -88,6 +88,8 @@ LANGUAGE_CODE = _str("LANGUAGE_CODE", "en-us")
 TIME_ZONE = _str("TIME_ZONE", "America/Sao_Paulo")
 PASSWORD_RESET_TIMEOUT = _int("PASSWORD_RESET_TIMEOUT", 3600 * 24)
 USE_X_FORWARDED_PROTO = _bool("USE_X_FORWARDED_PROTO", False)
+# Path answered by the load balancer health check (see core/middleware.py).
+HEALTHCHECK_PATH = _str("HEALTHCHECK_PATH", "/healthz/")
 # Set to false only to try production settings locally over plain HTTP.
 SSL_REDIRECT = _bool("SSL_REDIRECT", True)
 HSTS_SECONDS = _int("HSTS_SECONDS", 31_536_000)  # 1 year
