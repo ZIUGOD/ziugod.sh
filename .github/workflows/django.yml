@@ -88,3 +88,31 @@ jobs:
 
       - name: Collect static files
         run: python manage.py collectstatic --noinput
+
+  editor-bundle:
+    # The editor bundle is committed so deploys need no Node. This job fails
+    # if editor/src or the lockfile changed without rebuilding the bundle.
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: editor
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: editor/package-lock.json
+
+      - name: Install editor dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Rebuild the bundle
+        run: npm run build
+
+      - name: Fail if the committed bundle is stale
+        working-directory: .
+        run: git diff --exit-code -- ziugod/static/core/js/editor.js

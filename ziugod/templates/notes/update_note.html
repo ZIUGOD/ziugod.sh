@@ -3,6 +3,11 @@
 {% block title %}~/notes/{{ note.pk }}/edit{% endblock %}
 {% block head %}
     <link rel="stylesheet" href="{% static 'notes/css/update_note.css' %}" />
+    <link rel="stylesheet" href="{% static 'core/css/editor.css' %}" />
+{% endblock %}
+{% block scripts %}
+    {{ block.super }}
+    <script src="{% static 'core/js/editor.js' %}" defer></script>
 {% endblock %}
 {% block main %}
     <section class="container my-0 font-monospace"

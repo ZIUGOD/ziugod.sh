@@ -34,6 +34,21 @@ def _build_renderer() -> MarkdownIt:
         return self.renderToken(tokens, idx, options, env)
 
     md.add_render_rule("link_open", link_open)
+
+    def demote_headings(state):
+        # The note page already has an <h1> (the note title): "#" becomes <h2>,
+        # and so on, capped at <h6>. The original level stays in a class so the
+        # stylesheet can keep the "#" look.
+        for token in state.tokens:
+            if token.type == "heading_open":
+                level = int(token.tag[1])
+                token.attrSet("class", f"md-h{level}")
+                token.tag = f"h{min(level + 1, 6)}"
+            elif token.type == "heading_close":
+                level = int(token.tag[1])
+                token.tag = f"h{min(level + 1, 6)}"
+
+    md.core.ruler.push("demote_headings", demote_headings)
     return md
 
 

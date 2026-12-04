@@ -1,0 +1,92 @@
+/* Live Markdown editor (CodeMirror). Scoped to .md-editor so nothing else on
+   the site is affected. Colors come from the tokens in base.css only. */
+
+.md-editor {
+    padding: 0;
+    cursor: text;
+}
+
+.md-editor:focus-within {
+    border-color: var(--terminal-green);
+    box-shadow:
+        0 0 0 1px var(--terminal-green),
+        0 0 1rem rgba(var(--terminal-green-rgb), 0.2);
+}
+
+.md-editor .cm-editor {
+    background: transparent;
+    color: var(--terminal-text);
+    font-family: inherit;
+}
+
+.md-editor .cm-scroller {
+    font-family: inherit;
+    line-height: 1.65;
+}
+
+.md-editor .cm-content {
+    padding: 0.75rem 1rem;
+    caret-color: var(--terminal-green);
+}
+
+.md-editor .cm-line {
+    padding: 0;
+}
+
+.md-editor .cm-cursor {
+    border-left-color: var(--terminal-green);
+}
+
+.md-editor .cm-selectionBackground,
+.md-editor .cm-focused .cm-selectionBackground {
+    background: rgba(var(--terminal-purple-rgb), 0.45);
+}
+
+/* Headings: sized by level, syntax hidden until the cursor is on the line. */
+
+.md-editor .cm-md-h {
+    color: var(--terminal-text);
+    font-weight: 700;
+    line-height: 1.4;
+}
+
+.md-editor .cm-md-h1 {
+    font-size: 1.5rem;
+}
+
+.md-editor .cm-md-h2 {
+    font-size: 1.3rem;
+}
+
+.md-editor .cm-md-h3 {
+    font-size: 1.15rem;
+}
+
+/* Inline formatting */
+
+.md-editor .cm-md-strong {
+    color: #ffffff;
+    font-weight: 700;
+}
+
+.md-editor .cm-md-em {
+    font-style: italic;
+}
+
+.md-editor .cm-md-strike {
+    color: var(--terminal-muted);
+    text-decoration: line-through;
+}
+
+.md-editor .cm-md-code {
+    padding: 0.05rem 0.25rem;
+    border-radius: 0.3rem;
+    background: rgba(var(--terminal-green-rgb), 0.08);
+    color: var(--terminal-green);
+}
+
+.md-editor .cm-md-link {
+    color: var(--terminal-cyan);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+}

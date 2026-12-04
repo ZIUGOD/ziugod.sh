@@ -22,6 +22,8 @@ class NoteForm(forms.ModelForm):
                 attrs={
                     "class": "form-control bg-black border-secondary text-light font-monospace rounded-3",
                     "rows": config.NOTE_EDITOR_ROWS,
+                    # Upgraded to the live Markdown editor by static/core/js/editor.js.
+                    "data-md-editor": True,
                     "placeholder": "Content",
                 }
             ),

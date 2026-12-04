@@ -2,7 +2,7 @@
 
 ## Markdown support for notes
 
-Status: Sprint 1 implemented on `feat/markdown-render` (read-side rendering). Sprints 2 and 3 not started.
+Status: Sprint 1 (read-side rendering) is on `feat/markdown-render`. The Obsidian-style live editor (replacing the old "live preview" idea of Sprint 2) is on `feat/markdown-editor`. Sprint 3 not started.
 
 ### Decisions
 
@@ -24,10 +24,19 @@ Status: Sprint 1 implemented on `feat/markdown-render` (read-side rendering). Sp
 - [x] Tests: XSS (`<script>`, `javascript:`, `<img onerror>`), old plain-text notes unchanged, no extra queries, `MARKDOWN_ENABLED=false`
 - [ ] Look at the rendered result in a browser (not done: no browser available in the dev environment)
 
-### Sprint 2: editing
+### Sprint 2: Obsidian-style live editor
 
-- [ ] Live preview in the editor (login + CSRF protected `POST` endpoint using the same renderer)
-- [ ] Short syntax hint next to the editor
+Decision: instead of a side-by-side preview, the editor styles Markdown as you type and hides the syntax marks while the cursor is outside the span (CodeMirror 6). See `editor/README.md`.
+
+- [x] CodeMirror 6 editor in `editor/`, bundled to `static/core/js/editor.js` (committed, no Node needed to deploy)
+- [x] Progressive enhancement over the existing `<textarea>` (form and server unchanged)
+- [x] Loaded only on the create and edit pages
+- [x] Note headings demoted one level (the page already has an `<h1>`); `#` look kept via `.md-hN` classes
+- [x] CSS scope tests: `.md` and `.md-editor` rules never touch buttons, titles or the rest of the site
+- [x] CI job that fails when the committed bundle is stale
+- [ ] Live styling for lists, block quotes, tables and code blocks
+- [ ] Check on touch devices and with a screen reader
+- [ ] Look at it in a real browser (not done: no browser available in the dev environment)
 - [ ] Optional formatting toolbar
 
 ### Sprint 3: extras

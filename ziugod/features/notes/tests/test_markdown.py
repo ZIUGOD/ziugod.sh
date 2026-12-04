@@ -17,7 +17,8 @@ class RendererTests(SimpleTestCase):
     def test_basic_formatting(self):
         html = render_markdown("# Title\n\n**bold** and ~~gone~~\n\n- a\n- b")
 
-        self.assertIn("<h1>Title</h1>", html)
+        # Headings are demoted one level (the page already has an <h1>).
+        self.assertIn('<h2 class="md-h1">Title</h2>', html)
         self.assertIn("<strong>bold</strong>", html)
         self.assertIn("<s>gone</s>", html)
         self.assertIn("<li>a</li>", html)
@@ -93,7 +94,7 @@ class ReadNoteMarkdownTests(TestCase):
 
         response = self.get(note)
 
-        self.assertContains(response, "<h1>Heading</h1>", html=True)
+        self.assertContains(response, '<h2 class="md-h1">Heading</h2>', html=True)
         self.assertContains(response, "<strong>strong</strong>", html=True)
 
     def test_script_in_content_is_never_rendered(self):

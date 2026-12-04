@@ -1,4 +1,5 @@
-/* Rendered Markdown (.md). Colors come from the tokens in base.css only. */
+/* Rendered Markdown (.md). Colors come from the tokens in base.css only.
+   Every rule starts with .md, so nothing outside a note's content is affected. */
 
 .md> :first-child {
     margin-top: 0;
@@ -17,9 +18,10 @@
     margin-block: 0 1rem;
 }
 
-/* Headings: a "#" prompt marks the level, like a Markdown source file. */
+/* Headings. The renderer demotes levels by one (the page already has an <h1>)
+   and keeps the author's original level in a class: .md-h1 ... .md-h6.
+   The "#" prompt and the size follow that class, not the tag. */
 
-.md h1,
 .md h2,
 .md h3,
 .md h4,
@@ -32,54 +34,54 @@
     text-wrap: balance;
 }
 
-.md h1 {
+.md .md-h1 {
     font-size: 1.5rem;
 }
 
-.md h2 {
+.md .md-h2 {
     font-size: 1.3rem;
 }
 
-.md h3 {
+.md .md-h3 {
     font-size: 1.15rem;
 }
 
-.md h4,
-.md h5,
-.md h6 {
+.md .md-h4,
+.md .md-h5,
+.md .md-h6 {
     font-size: 1rem;
 }
 
-.md h1::before {
+.md .md-h1::before {
     content: "# ";
 }
 
-.md h2::before {
+.md .md-h2::before {
     content: "## ";
 }
 
-.md h3::before {
+.md .md-h3::before {
     content: "### ";
 }
 
-.md h4::before {
+.md .md-h4::before {
     content: "#### ";
 }
 
-.md h5::before {
+.md .md-h5::before {
     content: "##### ";
 }
 
-.md h6::before {
+.md .md-h6::before {
     content: "###### ";
 }
 
-.md h1::before,
-.md h2::before,
-.md h3::before,
-.md h4::before,
-.md h5::before,
-.md h6::before {
+.md .md-h1::before,
+.md .md-h2::before,
+.md .md-h3::before,
+.md .md-h4::before,
+.md .md-h5::before,
+.md .md-h6::before {
     color: var(--terminal-purple-soft);
     font-weight: 400;
 }

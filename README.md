@@ -29,7 +29,7 @@ The look is dark, phosphor green, with violet, cyan, amber and red as accents. I
 | Frontend | Server-rendered templates, Bootstrap 5.3 for the grid and base components, hand-written CSS and a few lines of vanilla JavaScript |
 | Static files | WhiteNoise with compressed, hashed file names |
 | Serving | Gunicorn |
-| Quality | 131 automated tests, `djlint` for templates, Django system checks, GitHub Actions on Python 3.12 and 3.13 |
+| Quality | 140 automated tests, `djlint` for templates, Django system checks, GitHub Actions on Python 3.12 and 3.13 |
 
 ### Project layout
 
@@ -39,6 +39,8 @@ ziugod/
 ├── features/notes/      # models, views, forms, urls, admin, tests, management commands
 ├── static/              # core/ (shared), notes/, registration/
 └── templates/           # every template lives here, none inside the apps
+editor/                  # source of the live Markdown editor (CodeMirror 6), bundled into static/
+docs/                    # deployment guide and roadmap
 ```
 
 Conventions that keep it tidy: templates only in `templates/<app>/`, shared assets in `static/core/`, one test module per subject in `tests/`, and no app-local template or static folders.
@@ -71,9 +73,15 @@ There is no public sign-up. Accounts are created by the site owner.
 
 The project ships a container image, a load balancer friendly health check (`/healthz/`) and environment-driven configuration. See [docs/DEPLOY-AWS.md](docs/DEPLOY-AWS.md) for the architecture constraints (SQLite means a single instance with a persistent volume) and a deployment checklist.
 
+## Markdown
+
+Notes render Markdown on read: CommonMark with tables and strikethrough, raw HTML escaped, images disabled and dangerous link schemes blocked. Content is still stored as plain text, so existing notes look the same. Note headings are demoted one level so the page keeps a single `<h1>`, and the Markdown styles are scoped to the note content, so buttons, titles and the rest of the site are untouched.
+
+The create and edit pages use an Obsidian-style live editor: formatting appears as you type, and the syntax marks (`**`, `#`, backticks) hide while the cursor is outside the span and come back when it enters. It enhances the plain textarea, so the form works without JavaScript, and the server never trusts what the editor shows. See [editor/README.md](editor/README.md).
+
 ## Roadmap
 
-Notes render Markdown on read: CommonMark with tables and strikethrough, raw HTML escaped, images disabled and dangerous link schemes blocked. Content is still stored as plain text, so existing notes look the same. A live preview in the editor is next. See [docs/ROADMAP.md](docs/ROADMAP.md).
+Live styling for lists, block quotes, tables and code blocks in the editor is next. See [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## License
 
