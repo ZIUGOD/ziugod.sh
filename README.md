@@ -29,7 +29,7 @@ The look is dark, phosphor green, with violet, cyan, amber and red as accents. I
 | Frontend | Server-rendered templates, Bootstrap 5.3 for the grid and base components, hand-written CSS and a few lines of vanilla JavaScript |
 | Static files | WhiteNoise with compressed, hashed file names |
 | Serving | Gunicorn |
-| Quality | 140 automated tests, `djlint` for templates, Django system checks, GitHub Actions on Python 3.12 and 3.13 |
+| Quality | 143 Django tests plus 13 editor tests, `djlint` for templates, Django system checks, GitHub Actions on Python 3.12 and 3.13 |
 
 ### Project layout
 
@@ -81,7 +81,7 @@ The create and edit pages use an Obsidian-style live editor: formatting appears 
 
 ## Roadmap
 
-Live styling for lists, block quotes, tables and code blocks in the editor is next. See [docs/ROADMAP.md](docs/ROADMAP.md).
+Code highlighting, task lists and heading anchors are next. See [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## License
 

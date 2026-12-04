@@ -34,7 +34,8 @@ Decision: instead of a side-by-side preview, the editor styles Markdown as you t
 - [x] Note headings demoted one level (the page already has an `<h1>`); `#` look kept via `.md-hN` classes
 - [x] CSS scope tests: `.md` and `.md-editor` rules never touch buttons, titles or the rest of the site
 - [x] CI job that fails when the committed bundle is stale
-- [ ] Live styling for lists, block quotes, tables and code blocks
+- [x] Live styling for lists, block quotes, tables, code blocks, rules and underlined headings (13 Node tests, no browser needed)
+- [x] Note titles stay raw text on the index, profile and note page (tested)
 - [ ] Check on touch devices and with a screen reader
 - [ ] Look at it in a real browser (not done: no browser available in the dev environment)
 - [ ] Optional formatting toolbar

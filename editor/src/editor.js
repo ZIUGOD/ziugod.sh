@@ -8,86 +8,22 @@
 // The server stays the authority: it re-renders the saved text with its own
 // safety rules (see ziugod/core/rendering.py). This editor is visual only.
 //
-// Behaviour: formatting is applied as you type, and the Markdown syntax marks
-// (**, #, `, [](), ...) are hidden while the cursor is outside that span and
-// shown again as soon as the cursor enters it.
+// The decoration rules live in decorations.js (pure, tested in Node).
 
 import { EditorState } from "@codemirror/state";
-import { Decoration, EditorView, ViewPlugin, drawSelection, keymap } from "@codemirror/view";
+import { EditorView, ViewPlugin, drawSelection, keymap } from "@codemirror/view";
 import { defaultKeymap, history, historyKeymap } from "@codemirror/commands";
 import { markdown, markdownLanguage } from "@codemirror/lang-markdown";
-import { syntaxTree } from "@codemirror/language";
-
-// Inline nodes: always styled; the listed child marks are hidden while the
-// cursor is outside the node.
-const INLINE = {
-    StrongEmphasis: { cls: "cm-md-strong", marks: ["EmphasisMark"] },
-    Emphasis: { cls: "cm-md-em", marks: ["EmphasisMark"] },
-    Strikethrough: { cls: "cm-md-strike", marks: ["StrikethroughMark"] },
-    InlineCode: { cls: "cm-md-code", marks: ["CodeMark"] },
-    Link: { cls: "cm-md-link", marks: ["LinkMark", "URL", "LinkTitle"] },
-};
-
-const HEADING = /^ATXHeading([1-6])$/;
-const HIDE = Decoration.replace({});
-
-function buildDecorations(view) {
-    const { state } = view;
-    const ranges = state.selection.ranges;
-    const touches = (from, to) => ranges.some((r) => r.from <= to && r.to >= from);
-    const out = [];
-
-    for (const { from, to } of view.visibleRanges) {
-        syntaxTree(state).iterate({
-            from,
-            to,
-            enter(node) {
-                const name = node.name;
-
-                const heading = HEADING.exec(name);
-                if (heading) {
-                    const line = state.doc.lineAt(node.from);
-                    out.push(Decoration.line({ class: `cm-md-h cm-md-h${heading[1]}` }).range(line.from));
-                    return;
-                }
-
-                if (name === "HeaderMark") {
-                    const line = state.doc.lineAt(node.from);
-                    if (!touches(line.from, line.to)) {
-                        const end = Math.min(node.to + 1, line.to);
-                        out.push(HIDE.range(node.from, end));
-                    }
-                    return;
-                }
-
-                const inline = INLINE[name];
-                if (inline) {
-                    out.push(Decoration.mark({ class: inline.cls }).range(node.from, node.to));
-                    return;
-                }
-
-                // A syntax mark: hide it unless the cursor is in its parent span.
-                const parent = node.node.parent;
-                const rule = parent && INLINE[parent.name];
-                if (rule && rule.marks.includes(name) && node.to > node.from && !touches(parent.from, parent.to)) {
-                    out.push(HIDE.range(node.from, node.to));
-                }
-            },
-        });
-    }
-
-    // `true` sorts the ranges, which CodeMirror requires.
-    return Decoration.set(out, true);
-}
+import { computeDecorations } from "./decorations.js";
 
 const livePreview = ViewPlugin.fromClass(
     class {
         constructor(view) {
-            this.decorations = buildDecorations(view);
+            this.decorations = computeDecorations(view.state, view.visibleRanges);
         }
         update(update) {
             if (update.docChanged || update.selectionSet || update.viewportChanged) {
-                this.decorations = buildDecorations(update.view);
+                this.decorations = computeDecorations(update.view.state, update.view.visibleRanges);
             }
         }
     },
@@ -130,7 +66,7 @@ function mount(textarea) {
         }),
     });
 
-    // Keep the server-side "content is required" rule friendly for keyboard users.
+    // Keep the "content is required" rule friendly for keyboard users.
     const form = textarea.form;
     if (form) {
         form.addEventListener("submit", (event) => {

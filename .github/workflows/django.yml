@@ -110,6 +110,9 @@ jobs:
       - name: Install editor dependencies
         run: npm ci --no-audit --no-fund
 
+      - name: Test the editor decorations
+        run: npm test
+
       - name: Rebuild the bundle
         run: npm run build
 
