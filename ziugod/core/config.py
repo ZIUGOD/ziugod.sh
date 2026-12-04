@@ -77,6 +77,13 @@ NOTE_RECENT_DAYS = _int("NOTE_RECENT_DAYS", 3)  # days a note keeps the NEW badg
 NOTE_EDITOR_ROWS = _int("NOTE_EDITOR_ROWS", 14, minimum=1)
 STATUS_MAX_LENGTH = _int("STATUS_MAX_LENGTH", 160, minimum=1)  # schema
 
+# --- Markdown ----------------------------------------------------------------
+# Notes are stored as raw text and rendered on read. Raw HTML in notes is always
+# escaped and images are disabled (see core/rendering.py).
+MARKDOWN_ENABLED = _bool("MARKDOWN_ENABLED", True)
+# Keep single line breaks as <br>, so notes written as plain text look the same.
+MARKDOWN_BREAKS = _bool("MARKDOWN_BREAKS", True)
+
 # --- UI behaviour -----------------------------------------------------------
 DELETE_CONFIRM_DELAY_MS = _int("DELETE_CONFIRM_DELAY_MS", 1750)
 

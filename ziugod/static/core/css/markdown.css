@@ -1,0 +1,190 @@
+/* Rendered Markdown (.md). Colors come from the tokens in base.css only. */
+
+.md> :first-child {
+    margin-top: 0;
+}
+
+.md> :last-child {
+    margin-bottom: 0;
+}
+
+.md p,
+.md ul,
+.md ol,
+.md pre,
+.md blockquote,
+.md table {
+    margin-block: 0 1rem;
+}
+
+/* Headings: a "#" prompt marks the level, like a Markdown source file. */
+
+.md h1,
+.md h2,
+.md h3,
+.md h4,
+.md h5,
+.md h6 {
+    margin-block: 1.75rem 0.75rem;
+    color: var(--terminal-text);
+    font-weight: 700;
+    line-height: 1.3;
+    text-wrap: balance;
+}
+
+.md h1 {
+    font-size: 1.5rem;
+}
+
+.md h2 {
+    font-size: 1.3rem;
+}
+
+.md h3 {
+    font-size: 1.15rem;
+}
+
+.md h4,
+.md h5,
+.md h6 {
+    font-size: 1rem;
+}
+
+.md h1::before {
+    content: "# ";
+}
+
+.md h2::before {
+    content: "## ";
+}
+
+.md h3::before {
+    content: "### ";
+}
+
+.md h4::before {
+    content: "#### ";
+}
+
+.md h5::before {
+    content: "##### ";
+}
+
+.md h6::before {
+    content: "###### ";
+}
+
+.md h1::before,
+.md h2::before,
+.md h3::before,
+.md h4::before,
+.md h5::before,
+.md h6::before {
+    color: var(--terminal-purple-soft);
+    font-weight: 400;
+}
+
+/* Inline */
+
+.md strong {
+    color: #ffffff;
+}
+
+.md a {
+    color: var(--terminal-cyan);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+}
+
+.md a:hover {
+    color: var(--bs-link-hover-color);
+}
+
+.md code {
+    padding: 0.1rem 0.35rem;
+    border: 1px solid rgba(var(--terminal-green-rgb), 0.25);
+    border-radius: 0.3rem;
+    background: rgba(var(--terminal-green-rgb), 0.06);
+    color: var(--terminal-green);
+    font-size: 0.92em;
+}
+
+/* Lists */
+
+.md ul,
+.md ol {
+    padding-left: 1.5rem;
+}
+
+.md li::marker {
+    color: var(--terminal-green);
+}
+
+.md li>ul,
+.md li>ol {
+    margin-block: 0.25rem 0;
+}
+
+/* Code blocks */
+
+.md pre {
+    overflow-x: auto;
+    padding: 0.9rem 1rem;
+    border: 1px solid rgba(var(--terminal-green-rgb), 0.3);
+    border-radius: 0.5rem;
+    background: var(--terminal-surface);
+}
+
+.md pre code {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--terminal-text);
+    font-size: 0.9rem;
+}
+
+/* Blockquote: full border, never a bar down one side. */
+
+.md blockquote {
+    padding: 0.6rem 1rem;
+    border: 1px dashed rgba(var(--terminal-purple-rgb), 0.55);
+    border-radius: 0.5rem;
+    background: rgba(var(--terminal-purple-rgb), 0.05);
+    color: var(--terminal-muted);
+}
+
+.md blockquote> :last-child {
+    margin-bottom: 0;
+}
+
+/* Tables scroll sideways on small screens instead of breaking the layout. */
+
+.md table {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+    border-collapse: collapse;
+}
+
+.md th,
+.md td {
+    padding: 0.4rem 0.8rem;
+    border: 1px solid rgba(var(--terminal-green-rgb), 0.25);
+}
+
+.md th {
+    background: rgba(var(--terminal-green-rgb), 0.07);
+    color: var(--terminal-green);
+    text-align: left;
+}
+
+.md hr {
+    margin-block: 1.5rem;
+    border: 0;
+    border-top: 1px dashed rgba(var(--terminal-green-rgb), 0.3);
+    opacity: 1;
+}
+
+.md s {
+    color: var(--terminal-muted);
+}

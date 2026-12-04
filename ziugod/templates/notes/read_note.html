@@ -1,7 +1,8 @@
 {% extends "base.html" %}
-{% load static %}
+{% load static markdown_extras %}
 {% block head %}
     <link rel="stylesheet" href="{% static 'notes/css/read_note.css' %}" />
+    <link rel="stylesheet" href="{% static 'core/css/markdown.css' %}" />
 {% endblock %}
 {% block title %}~/note/{{ note.pk }}{% endblock %}
 {% block main %}
@@ -25,7 +26,7 @@
                         {{ note.title }}
                     </h1>
                 </header>
-                <div class="mb-5 text-light lh-lg text-break">{{ note.content|linebreaksbr }}</div>
+                <div class="md mb-5 text-light lh-lg text-break">{{ note.content|markdown }}</div>
                 <ul class="list-unstyled small text-secondary">
                     <li>{{ note.content|length }} {{ note.content|length|pluralize:"character, characters" }}</li>
                     <li>{{ note.content|wordcount }} {{ note.content|wordcount|pluralize:"word, words" }}</li>

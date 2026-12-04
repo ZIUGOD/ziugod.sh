@@ -29,7 +29,7 @@ The look is dark, phosphor green, with violet, cyan, amber and red as accents. I
 | Frontend | Server-rendered templates, Bootstrap 5.3 for the grid and base components, hand-written CSS and a few lines of vanilla JavaScript |
 | Static files | WhiteNoise with compressed, hashed file names |
 | Serving | Gunicorn |
-| Quality | 116 automated tests, `djlint` for templates, Django system checks, GitHub Actions on Python 3.12 and 3.13 |
+| Quality | 131 automated tests, `djlint` for templates, Django system checks, GitHub Actions on Python 3.12 and 3.13 |
 
 ### Project layout
 
@@ -73,7 +73,7 @@ The project ships a container image, a load balancer friendly health check (`/he
 
 ## Roadmap
 
-Markdown support for notes is next: rendered safely on read, stored as plain text, with a live preview in the editor. See [docs/ROADMAP.md](docs/ROADMAP.md).
+Notes render Markdown on read: CommonMark with tables and strikethrough, raw HTML escaped, images disabled and dangerous link schemes blocked. Content is still stored as plain text, so existing notes look the same. A live preview in the editor is next. See [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## License
 
