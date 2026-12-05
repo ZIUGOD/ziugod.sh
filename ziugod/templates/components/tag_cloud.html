@@ -1,0 +1,14 @@
+{% if tags %}
+    <nav class="tag-cloud small mb-3" aria-label="Tags">
+        <span class="tag-cloud-command no-select" aria-hidden="true">$ ls ~/tags</span>
+        <ul class="tag-cloud-list list-unstyled mb-0">
+            {% for item in tags %}
+                <li>
+                    <a href="{% url 'tag' item.name %}"
+                       class="tag-chip"
+                       {% if item.public %}data-public-tag="{{ item.name }}"{% endif %}>#{{ item.name }}</a><span class="tag-total">{{ item.total }}</span>
+                </li>
+            {% endfor %}
+        </ul>
+    </nav>
+{% endif %}

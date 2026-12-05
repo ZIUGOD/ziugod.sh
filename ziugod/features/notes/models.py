@@ -6,6 +6,8 @@ from django.urls import reverse
 from django.utils import timezone
 
 from core import config
+from core.markdown import extract_tags
+from core.markdown.tags import TAG_MAX_LENGTH, with_parents
 
 # Editable in core/config.py (or via environment variables).
 TITLE_MAX_LENGTH = config.NOTE_TITLE_MAX_LENGTH
@@ -26,6 +28,27 @@ class NoteQuerySet(models.QuerySet):
         if user is not None and user.is_authenticated:
             return self.filter(public | models.Q(author=user))
         return self.filter(public)
+
+
+def tag_names(content: str) -> list[str]:
+    """The tags a note is filed under: those written in it and their parents."""
+    names: dict[str, None] = {}  # ordered set
+    for key in extract_tags(content)[: config.NOTE_MAX_TAGS]:
+        names.update(dict.fromkeys(with_parents(key)))
+    return list(names)
+
+
+class Tag(models.Model):
+    """A #tag found in some note. Rows are derived from the notes' text; a tag
+    is only ever shown to someone who can see a note holding it."""
+
+    name = models.CharField(max_length=TAG_MAX_LENGTH, unique=True)
+
+    class Meta:
+        db_table = "tags"
+
+    def __str__(self):
+        return f"#{self.name}"
 
 
 class Note(models.Model):
@@ -62,6 +85,9 @@ class Note(models.Model):
         related_name="notes",
     )
 
+    # Kept in step with the content by save(); never edited by hand.
+    tags = models.ManyToManyField(Tag, related_name="notes", editable=False)
+
     class Meta:
         # "-pk" is a tie-breaker: without it, notes sharing the same
         # created_at could be duplicated/skipped across pages.
@@ -92,6 +118,31 @@ class Note(models.Model):
     def __str__(self):
         return self.title
 
+    def save(self, *args, **kwargs):
+        super().save(*args, **kwargs)
+        fields = kwargs.get("update_fields")
+        if fields is None or "content" in fields:
+            self.sync_tags()
+
+    def delete(self, *args, **kwargs):
+        held = list(self.tags.values_list("pk", flat=True))
+        result = super().delete(*args, **kwargs)
+        Tag.objects.filter(pk__in=held, notes=None).delete()
+        return result
+
+    def sync_tags(self):
+        """File the note under the tags its text has now."""
+        names = tag_names(self.content)
+        held = dict(self.tags.values_list("name", "pk"))
+        if set(names) == set(held):
+            return
+        Tag.objects.bulk_create(
+            [Tag(name=name) for name in names], ignore_conflicts=True
+        )
+        self.tags.set(Tag.objects.filter(name__in=names))
+        dropped = [pk for name, pk in held.items() if name not in names]
+        Tag.objects.filter(pk__in=dropped, notes=None).delete()
+
     def age(self):
         """Return the time since creation formatted as 'Dd HHh MMm SSs'."""
         delta = timezone.now() - self.created_at
@@ -114,6 +165,27 @@ class Note(models.Model):
 
     def get_absolute_url(self):
         return reverse("read_note", args=[self.pk])
+
+
+def tag_counts(user, limit: int) -> list[dict]:
+    """The most used tags among the notes `user` can see, with one query.
+    "public" says whether any public note holds the tag."""
+    visible = models.Q(note__is_private=False)
+    if user is not None and user.is_authenticated:
+        visible |= models.Q(note__author=user)
+    rows = (
+        Note.tags.through.objects.filter(visible)
+        .values("tag__name")
+        .annotate(
+            total=models.Count("pk"),
+            public=models.Count("pk", filter=models.Q(note__is_private=False)),
+        )
+        .order_by("-total", "tag__name")[:limit]
+    )
+    return [
+        {"name": row["tag__name"], "total": row["total"], "public": row["public"] > 0}
+        for row in rows
+    ]
 
 
 class Profile(models.Model):

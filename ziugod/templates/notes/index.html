@@ -23,6 +23,7 @@
                         total {{ paginator.count }} · page {{ page_obj.number }}/{{ paginator.num_pages }}
                     </div>
                 </div>
+                {% include "components/tag_cloud.html" %}
                 {% include "notes/note_list.html" %}
             </div>
         </div>

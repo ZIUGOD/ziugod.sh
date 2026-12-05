@@ -118,6 +118,7 @@ class Command(BaseCommand):
                     " ".join(rng.choices(SENTENCES, k=rng.randint(1, 6)))
                     for _ in range(rng.choice([1, 1, 2, 3, 8]))
                 ]
+                paragraphs.append(f"#{topic} #{kind.replace(' ', '-')}")
                 batch.append(
                     Note(
                         title=f"{PREFIX} {topic} {kind} #{number}",
@@ -134,6 +135,9 @@ class Command(BaseCommand):
             for note in batch:
                 note.created_at = now - timedelta(minutes=rng.randint(0, 60 * 24 * 730))
             Note.objects.bulk_update(batch, ["created_at"])
+            # bulk_create skips save(), which files the tags.
+            for note in batch:
+                note.sync_tags()
 
             total += size
             self.stdout.write(f"  {total}/{count}")

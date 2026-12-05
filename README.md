@@ -60,6 +60,16 @@ A checkbox on the create and edit pages makes a note private.
 - Public titles are unique across the site, private ones only among their author's notes.
 - **It is not encryption.** Whoever has access to the server or the database file can read it.
 
+## Tags
+
+Write `#django` or `#linux/wsl` anywhere in a note, as in Obsidian. A tag starts a word and needs a letter, so headings, `#1984`, page anchors, code and comments are left alone.
+
+- Tags are chips in the editor and links on the note page; a tag lists its notes (`grep -rl "#django" .`). A nested tag also files the note under its parents.
+- The home page lists the most used ones (`ls ~/tags`), the editor suggests the existing ones while you type `#`, and `ctrl+k` finds them.
+- Tags of private notes are visible to their author only.
+
+Unlike the effects, tags use the database: they are filed when a note is saved (migration `0009` files the notes written before), the home page runs one extra query for the cloud and so does each note form for the suggestions. Limits and switches are in `ziugod/core/config.py` (`NOTE_MAX_TAGS`, `TAG_CLOUD_*`, `TAG_SUGGESTIONS`).
+
 ## Reading and writing tools
 
 They run in the browser and add no request or query.

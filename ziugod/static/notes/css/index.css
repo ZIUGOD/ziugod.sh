@@ -239,3 +239,35 @@
         transition: none;
     }
 }
+
+/* Tag cloud, listed like a directory. */
+
+.tag-cloud-command {
+    display: block;
+    margin-bottom: 0.4rem;
+    color: var(--terminal-muted);
+}
+
+.tag-cloud-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 0.9rem;
+}
+
+.tag-chip {
+    color: var(--terminal-purple-soft);
+    overflow-wrap: anywhere;
+    text-decoration: none;
+}
+
+.tag-chip:hover,
+.tag-chip:focus-visible {
+    color: var(--terminal-green);
+    text-decoration: underline;
+}
+
+.tag-total {
+    margin-left: 0.3rem;
+    color: var(--terminal-muted);
+    font-size: 0.75em;
+}

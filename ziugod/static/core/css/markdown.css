@@ -286,6 +286,25 @@
     color: var(--terminal-muted);
 }
 
+/* #tags */
+
+.md .md-tag {
+    padding: 0.05rem 0.4rem;
+    border: 0.0625rem solid rgba(var(--terminal-purple-soft-rgb), 0.45);
+    border-radius: 1rem;
+    background: rgba(var(--terminal-purple-rgb), 0.16);
+    color: var(--terminal-purple-soft);
+    font-size: 0.85em;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+}
+
+.md a.md-tag:hover,
+.md a.md-tag:focus-visible {
+    border-color: var(--terminal-green);
+    color: var(--terminal-green);
+}
+
 /* HTML tags, images, footnotes, definition lists and math */
 
 .md kbd,

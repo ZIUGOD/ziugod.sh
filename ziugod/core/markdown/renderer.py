@@ -30,9 +30,12 @@ from .blocks import obsidian_blocks
 from .code import highlight_code
 from .extras import details_blocks, html_tags, math_renderers, remote_images
 from .inline import highlight_and_comments, wikilink_label, wikilinks
+from .tags import hashtags, tag_key
 
 # Receives wikilink targets, returns {target (or its casefold): url}.
 TitleResolver = Callable[[list[str]], dict[str, str]]
+# Receives the stored form of a tag, returns the address listing its notes.
+TagAddress = Callable[[str], str]
 
 
 def _link_open(self, tokens, idx, options, env):
@@ -55,6 +58,7 @@ def _build_block_renderer() -> MarkdownIt:
     # Only URLs with a scheme (and e-mail addresses): "file.py" is not a link.
     md.linkify.set({"fuzzy_link": False})
     md.use(highlight_and_comments).use(wikilinks).use(obsidian_blocks)
+    md.use(hashtags)
     md.use(html_tags).use(details_blocks)
     md.use(footnote_plugin).use(deflist_plugin)
     # "$5 and $10" stays money: no spaces inside the dollars, no digits around.
@@ -97,12 +101,30 @@ def _wikilink_targets(tokens: Iterable) -> list[str]:
     return list(targets)[: config.MARKDOWN_MAX_WIKILINKS]
 
 
-def render_markdown(text: str, resolve_titles: TitleResolver | None = None) -> str:
+def extract_tags(text: str) -> list[str]:
+    """The tags of a note, in stored form and in order of first appearance.
+
+    They are read from the parsed text, so they are exactly those the page shows.
+    """
+    found: dict[str, None] = {}  # ordered set
+    for token in _block.parse(text or "", {}):
+        for child in token.children or []:
+            if child.type == "tag":
+                found[tag_key(child.content[1:])] = None
+    return list(found)
+
+
+def render_markdown(
+    text: str,
+    resolve_titles: TitleResolver | None = None,
+    tag_url: TagAddress | None = None,
+) -> str:
     """Return HTML for a note body.
 
     ``resolve_titles`` is called at most once, and only if there are wikilinks.
+    ``tag_url`` turns #tags into links; without it they are only marked.
     """
-    env: dict = {}
+    env: dict = {"tag_url": tag_url}
     tokens = _block.parse(text or "", env)
     targets = _wikilink_targets(tokens)
     if targets and resolve_titles:

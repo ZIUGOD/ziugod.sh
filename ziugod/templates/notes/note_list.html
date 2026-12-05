@@ -26,9 +26,15 @@
         </li>
     {% empty %}
         <li class="notes-empty text-center">
-            <div class="notes-empty-command">$ ls</div>
-            <p class="mb-1 text-secondary">directory is empty</p>
-            <small class="text-success">Process finished with exit code 0.</small>
+            {% if tag %}
+                <div class="notes-empty-command">$ grep -rl "#{{ tag }}" .</div>
+                <p class="mb-1 text-secondary">no matches</p>
+                <small class="text-warning">Process finished with exit code 1.</small>
+            {% else %}
+                <div class="notes-empty-command">$ ls</div>
+                <p class="mb-1 text-secondary">directory is empty</p>
+                <small class="text-success">Process finished with exit code 0.</small>
+            {% endif %}
         </li>
     {% endfor %}
 </ol>

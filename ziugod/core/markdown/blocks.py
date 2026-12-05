@@ -155,7 +155,7 @@ def _callouts(state: StateCore) -> None:
 def _plain(children: list[Token]) -> str:
     parts = []
     for child in children:
-        if child.type in ("text", "code_inline"):
+        if child.type in ("text", "code_inline", "tag"):
             parts.append(child.content)
         elif child.type == "wikilink":
             parts.append(wikilink_label(child.meta))

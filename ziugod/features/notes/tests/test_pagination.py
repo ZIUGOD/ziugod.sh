@@ -90,9 +90,10 @@ class LargeDatasetPaginationTests(TestCase):
 
     def test_query_count_is_constant(self):
         # Anonymous request: 1 COUNT + 1 page SELECT (author is joined).
-        with self.assertNumQueries(2):
+        # The count, the page of notes and the tag cloud.
+        with self.assertNumQueries(3):
             self.get_page(1)
-        with self.assertNumQueries(2):
+        with self.assertNumQueries(3):
             self.get_page(TOTAL_PAGES)
 
     def test_listing_does_not_load_note_content(self):

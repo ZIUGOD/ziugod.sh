@@ -1,6 +1,6 @@
 // Command palette: ctrl+k (⌘k on a Mac) or the footer button. It offers the
-// commands of this page, the sections of the open note and the notes this
-// browser has seen (memory.js). Everything is searched here, in the browser.
+// commands of this page, the sections of the open note, and the notes and tags
+// this browser has seen (memory.js). Everything is searched here, in the browser.
 (() => {
     "use strict";
 
@@ -53,6 +53,24 @@
         }));
     }
 
+    // A name the tag pages accept (see core/markdown/tags.py).
+    const TAG_NAME = /^(?=.*\p{L})[\p{L}\p{N}_\u0300-\u036f-]+(?:\/[\p{L}\p{N}_\u0300-\u036f-]+)*$/u;
+
+    function tagEntry(name, label, hint) {
+        const path = name.split("/").map(encodeURIComponent).join("/");
+        return { label, hint, run: go(settings.urls.tag.replace("/0/", `/${path}/`)) };
+    }
+
+    // The tags on this page and those the browser remembers.
+    function tags() {
+        const here = [...document.querySelectorAll("a.md-tag, a.tag-chip")].map((tag) =>
+            tag.textContent.trim().slice(1).toLowerCase(),
+        );
+        return [...new Set([...here, ...(window.noteMemory?.tags ?? [])])]
+            .sort()
+            .map((name) => tagEntry(name, `#${name}`, "tag"));
+    }
+
     function element(tag, className, text) {
         const node = document.createElement(tag);
         node.className = className;
@@ -96,6 +114,12 @@
                 return terms.every((term) => text.includes(term));
             })
             .slice(0, settings.maxResults);
+        // "#name" can be searched even when this browser has never seen it.
+        const typed = input.value.trim().toLowerCase();
+        const name = typed.slice(1);
+        if (typed.startsWith("#") && TAG_NAME.test(name) && !matches.some((entry) => entry.label === typed)) {
+            matches.push(tagEntry(name, `grep ${typed}`, "search tag"));
+        }
         results.replaceChildren(
             ...matches.map((entry, index) => {
                 const item = element("li", "palette-item");
@@ -119,9 +143,9 @@
         dialog = element("dialog", "palette font-monospace");
         dialog.setAttribute("aria-label", "Command palette");
         input = element("input", "palette-input");
-        Object.assign(input, { type: "text", autocomplete: "off", spellcheck: false, placeholder: "type a command or a note" });
+        Object.assign(input, { type: "text", autocomplete: "off", spellcheck: false, placeholder: "type a command, a note or a #tag" });
         input.setAttribute("role", "combobox");
-        input.setAttribute("aria-label", "Search commands and notes");
+        input.setAttribute("aria-label", "Search commands, notes and tags");
         input.setAttribute("aria-controls", "palette-results");
         input.setAttribute("aria-expanded", "true");
         results = element("ul", "palette-results");
@@ -157,7 +181,7 @@
         if (dialog.open) {
             return;
         }
-        entries = [...commands(), ...sections(), ...notes()];
+        entries = [...commands(), ...sections(), ...notes(), ...tags()];
         input.value = "";
         dialog.showModal();
         search();

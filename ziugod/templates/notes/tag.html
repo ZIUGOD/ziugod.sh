@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}~ / tags / {{ tag }}{% endblock %}
+{% block head %}
+    <link rel="stylesheet" href="{% static 'notes/css/index.css' %}" />
+{% endblock %}
+{% block main %}
+    <section class="container font-monospace" aria-labelledby="tag-title">
+        <div class="term-window">
+            <div class="term-bar">
+                {% include "components/window_dots.html" %}
+                <span class="term-bar-label">notes://archive — terminal viewer</span>
+            </div>
+            <div class="term-body">
+                <div class="term-heading">
+                    <h1 id="tag-title" class="term-title">
+                        {% include "components/prompt.html" with who=user.username path="~/notes" %}
+                        <span data-fx-type>grep -rl "#{{ tag }}" .</span>
+                    </h1>
+                    <div class="small text-secondary">
+                        {{ paginator.count }} match{{ paginator.count|pluralize:"es" }} · page {{ page_obj.number }}/{{ paginator.num_pages }}
+                    </div>
+                </div>
+                {% include "notes/note_list.html" %}
+                <div class="term-actions pt-3 mt-3 term-divider">
+                    <a href="{% url 'index' %}" class="btn btn-sm btn-outline-secondary">[&lt;] cd ..</a>
+                </div>
+            </div>
+        </div>
+    </section>
+{% endblock %}

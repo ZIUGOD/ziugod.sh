@@ -39,10 +39,16 @@ def _resolve_titles(titles: list[str], viewer=None) -> dict[str, str]:
     return urls
 
 
+def _tag_url(name: str) -> str:
+    return reverse("tag", args=[name])
+
+
 def _render(value, viewer=None) -> str:
     # Safe because the renderer escapes raw HTML (see core/markdown/renderer.py).
     return render_markdown(
-        value or "", resolve_titles=lambda titles: _resolve_titles(titles, viewer)
+        value or "",
+        resolve_titles=lambda titles: _resolve_titles(titles, viewer),
+        tag_url=_tag_url,
     )
 
 

@@ -10,10 +10,11 @@ from django.utils.cache import add_never_cache_headers
 from django.views.decorators.http import require_http_methods, require_safe
 
 from core import config
+from core.markdown.tags import tag_key
 from core.tools import SAVED_COOKIE
 
 from .forms import NoteForm, StatusForm
-from .models import Note, Profile
+from .models import Note, Profile, tag_counts
 
 # Editable in core/config.py (or via environment variables).
 NOTES_PER_PAGE = config.NOTES_PER_PAGE
@@ -57,17 +58,43 @@ def _saved(response, draft: str):
     return response
 
 
-@require_safe
-def index(request):
-    # The listing only needs these fields; `content` can be large, so it is
-    # deferred to keep the page light (50 rows, 1 query + 1 COUNT).
-    notes = (
-        Note.objects.visible_to(request.user)
+def _listing(user):
+    """The notes `user` can see, as the lists show them. `content` can be large,
+    so it is left out."""
+    return (
+        Note.objects.visible_to(user)
         .select_related("author")
         .only("title", "created_at", "is_private", "author", "author__username")
         .order_by("-created_at", "-pk")
     )
-    return render(request, "notes/index.html", _paginate(request, notes))
+
+
+def _tag_suggestions(user):
+    """Tags the editor offers while a "#" is typed."""
+    if not config.TAG_SUGGESTIONS:
+        return []
+    return [tag["name"] for tag in tag_counts(user, config.TAG_SUGGESTIONS)]
+
+
+@require_safe
+def index(request):
+    context = _paginate(request, _listing(request.user))
+    if config.TAG_CLOUD_ENABLED:
+        tags = tag_counts(request.user, config.TAG_CLOUD_SIZE)
+        context["tags"] = sorted(tags, key=lambda tag: tag["name"])
+    return render(request, "notes/index.html", context)
+
+
+@require_safe
+def tag(request, name):
+    """The notes filed under a tag. A tag nobody uses and one that only hidden
+    notes use look the same: an empty list."""
+    key = tag_key(name)
+    if not key:
+        raise Http404("Not a tag.")
+    context = _paginate(request, _listing(request.user).filter(tags__name=key))
+    context["tag"] = key
+    return render(request, "notes/tag.html", context)
 
 
 @require_safe
@@ -146,7 +173,8 @@ def create_note(request):
     else:
         form = NoteForm()
 
-    return render(request, "notes/create_note.html", {"form": form})
+    context = {"form": form, "tag_suggestions": _tag_suggestions(request.user)}
+    return render(request, "notes/create_note.html", context)
 
 
 @require_safe
@@ -190,7 +218,12 @@ def update_note(request, note_pk):
     else:
         form = NoteForm(instance=note)
 
-    return render(request, "notes/update_note.html", {"form": form, "note": note})
+    context = {
+        "form": form,
+        "note": note,
+        "tag_suggestions": _tag_suggestions(request.user),
+    }
+    return render(request, "notes/update_note.html", context)
 
 
 @login_required

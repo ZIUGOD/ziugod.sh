@@ -93,6 +93,14 @@ MARKDOWN_HIGHLIGHT_MAX_CHARS = _int("MARKDOWN_HIGHLIGHT_MAX_CHARS", 20_000)
 # SQLite limits how many conditions one query may combine.
 MARKDOWN_MAX_WIKILINKS = _int("MARKDOWN_MAX_WIKILINKS", 200)
 
+# --- Tags ---------------------------------------------------------------------
+# #tags written in a note's text, as in Obsidian. They are filed when the note is
+# saved, so this feature does use the database (a little).
+NOTE_MAX_TAGS = _int("NOTE_MAX_TAGS", 30, minimum=1)  # filed per note
+TAG_CLOUD_ENABLED = _bool("TAG_CLOUD_ENABLED", True)  # "ls ~/tags" on the home
+TAG_CLOUD_SIZE = _int("TAG_CLOUD_SIZE", 30, minimum=1)  # most used first
+TAG_SUGGESTIONS = _int("TAG_SUGGESTIONS", 200)  # offered in the editor; 0 = none
+
 # --- UI behaviour -----------------------------------------------------------
 DELETE_CONFIRM_DELAY_MS = _int("DELETE_CONFIRM_DELAY_MS", 1750)
 
