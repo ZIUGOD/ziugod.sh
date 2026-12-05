@@ -514,6 +514,74 @@
     font-size: 0.75rem;
 }
 
+/* The source mode switch: knob to the left and gray when off, to the right and
+   lit when on, with the word spelled out beside it. */
+.md-editor-bar .md-source {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6em;
+    border: 0.0625rem solid rgba(255, 255, 255, 0.2);
+    color: var(--terminal-muted);
+}
+
+.md-editor-bar .md-source:hover {
+    border-color: var(--terminal-green);
+    color: var(--terminal-strong);
+}
+
+.md-editor-bar .md-source:focus-visible {
+    outline: 0.125rem solid var(--terminal-green);
+    outline-offset: 0.125rem;
+}
+
+.md-editor-bar .md-source-track {
+    position: relative;
+    width: 2.4em;
+    height: 1.2em;
+    border: 0.0625rem solid currentcolor;
+    border-radius: 1em;
+}
+
+.md-editor-bar .md-source-track::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 0.18em;
+    width: 0.76em;
+    height: 0.76em;
+    border-radius: 50%;
+    background: currentcolor;
+    transform: translateY(-50%);
+    transition: left 0.15s ease;
+}
+
+.md-editor-bar .md-source-state {
+    min-width: 3ch;
+    font-weight: 700;
+    text-align: left;
+}
+
+.md-editor-bar .md-source[aria-checked="true"] {
+    border-color: var(--terminal-green);
+    background: rgba(var(--terminal-green-rgb), 0.14);
+    color: var(--terminal-green);
+}
+
+.md-editor-bar .md-source[aria-checked="true"] .md-source-track {
+    background: var(--terminal-green);
+}
+
+.md-editor-bar .md-source[aria-checked="true"] .md-source-track::after {
+    left: calc(100% - 0.94em);
+    background: #000;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .md-editor-bar .md-source-track::after {
+        transition: none;
+    }
+}
+
 @media (max-width: 47.99875em) {
     .md-editor-bar .md-editor-hint {
         display: none;

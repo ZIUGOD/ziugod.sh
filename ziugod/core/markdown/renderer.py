@@ -30,6 +30,7 @@ from .blocks import obsidian_blocks
 from .code import highlight_code
 from .extras import details_blocks, html_tags, math_renderers, remote_images
 from .inline import highlight_and_comments, wikilink_label, wikilinks
+from .limits import bounded_linkify
 from .tags import hashtags, tag_key
 
 # Receives wikilink targets, returns {target (or its casefold): url}.
@@ -55,6 +56,7 @@ def _build_block_renderer() -> MarkdownIt:
         },
     )
     md.enable(["table", "strikethrough", "linkify"])
+    md.use(bounded_linkify)
     # Only URLs with a scheme (and e-mail addresses): "file.py" is not a link.
     md.linkify.set({"fuzzy_link": False})
     md.use(highlight_and_comments).use(wikilinks).use(obsidian_blocks)

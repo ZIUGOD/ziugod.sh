@@ -16,10 +16,14 @@ Including another URLconf
 """
 
 from django.contrib import admin
+from django.contrib.auth import views as auth_views
 from django.urls import include, path
 from django.views.generic import RedirectView
 
+from .forms import AdminSignInForm
 from .views import LoginView
+
+admin.site.login_form = AdminSignInForm
 
 urlpatterns = [
     # Changing one's own password from the admin goes to the site page, which
@@ -30,10 +34,16 @@ urlpatterns = [
     ),
     path("admin/", admin.site.urls),
     path("", include("features.notes.urls")),
-    # Our login view wins over the one in the include below (first match).
+    # Django's account pages, one by one: the rest of "django.contrib.auth.urls"
+    # is the reset of a password by e-mail, which this site does not send. An
+    # administrator sets a new password instead.
     path("accounts/login/", LoginView.as_view(), name="login"),
-    # Vault pages and our password change, for the same reason.
+    path("accounts/logout/", auth_views.LogoutView.as_view(), name="logout"),
+    path(
+        "accounts/password_change/done/",
+        auth_views.PasswordChangeDoneView.as_view(),
+        name="password_change_done",
+    ),
+    # Vault pages and our password change.
     path("accounts/", include("features.vault.urls")),
-    # default django auth system. Includes login, logout, password_change and password_reset,
-    path("accounts/", include("django.contrib.auth.urls")),
 ]

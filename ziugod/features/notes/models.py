@@ -1,4 +1,5 @@
 import datetime
+from collections import Counter
 
 from django.conf import settings
 from django.db import models
@@ -199,25 +200,24 @@ class Note(models.Model):
         return reverse("read_note", args=[self.pk])
 
 
-def tag_counts(user, limit: int) -> list[dict]:
-    """The most used tags among the notes `user` can see, with one query.
-    "public" says whether any public note holds the tag."""
-    visible = models.Q(note__is_private=False)
-    if user is not None and user.is_authenticated:
-        visible |= models.Q(note__author=user)
+def tag_counts(user, limit: int, sealed=()) -> list[dict]:
+    """The most used tags of `user`'s own notes. Nobody else's are ever listed.
+
+    `sealed` holds the tags of each encrypted note, which the database does not
+    know: see features.vault.notes.sealed_tags.
+    """
+    if user is None or not user.is_authenticated:
+        return []
     rows = (
-        Note.tags.through.objects.filter(visible)
+        Note.tags.through.objects.filter(note__author=user)
         .values("tag__name")
-        .annotate(
-            total=models.Count("pk"),
-            public=models.Count("pk", filter=models.Q(note__is_private=False)),
-        )
-        .order_by("-total", "tag__name")[:limit]
+        .annotate(total=models.Count("pk"))
     )
-    return [
-        {"name": row["tag__name"], "total": row["total"], "public": row["public"] > 0}
-        for row in rows
-    ]
+    totals = Counter({row["tag__name"]: row["total"] for row in rows})
+    for names in sealed:
+        totals.update(names)
+    most_used = sorted(totals.items(), key=lambda item: (-item[1], item[0]))
+    return [{"name": name, "total": total} for name, total in most_used[:limit]]
 
 
 class Profile(models.Model):

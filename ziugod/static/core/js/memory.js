@@ -1,7 +1,7 @@
 // The notes this browser has seen, read from the pages it has shown and kept in
-// localStorage, with the public tags found on them. The command palette searches them and the effects talk about
-// them. Nothing is asked from the server. Private notes are never kept: another
-// person using this browser must not find them.
+// localStorage. The command palette searches them and the effects talk about
+// them. Nothing is asked from the server. Private notes and tags are never kept:
+// another person using this browser must not find them.
 (() => {
     "use strict";
 
@@ -26,11 +26,6 @@
     // (imported or seeded notes), so the dates decide what is newer.
     const createdIn = (element) => Date.parse(element?.querySelector("time")?.dateTime) || 0;
 
-    // Tag names written in the elements found, without the "#".
-    const tagsIn = (selector) => [
-        ...new Set([...document.querySelectorAll(selector)].map((tag) => textOf(tag).slice(1).toLowerCase())),
-    ];
-
     // Notes in the list on this page (home or a profile).
     function listed(known) {
         const profile = location.pathname.match(/^\/u\/([^/]+)/);
@@ -52,8 +47,7 @@
         }
         const author = textOf(document.querySelector(".note-byline")) ?? "";
         const created = createdIn(document.querySelector(".note-header"));
-        const tags = tagsIn(".note-content a.md-tag");
-        return [{ id: noteId(location.pathname), title, author, created, tags }];
+        return [{ id: noteId(location.pathname), title, author, created }];
     }
 
     // "fresh" are the notes the home page shows for the first time.
@@ -85,7 +79,6 @@
             known.delete(noteId(location.pathname));
         }
         const current = opened();
-        // A list does not show tags: those seen on the note's own page stay.
         for (const note of [...shown, ...current]) {
             known.set(note.id, { ...known.get(note.id), ...note });
         }
@@ -95,20 +88,16 @@
         const notes = [...known.values()]
             .sort((a, b) => kept.has(b.id) - kept.has(a.id) || newestFirst(a, b))
             .slice(0, settings.seenNotes)
-            .sort(newestFirst);
+            .sort(newestFirst)
+            .map(({ tags, ...note }) => note); // kept by earlier versions
         const latest = home ? Math.max(saved?.latest ?? 0, ...shown.map((note) => note.created)) : saved?.latest;
         const at = heading ? Date.now() : saved?.at;
-        // Of the cloud on the home page, only the tags public notes hold.
-        const cloud = document.querySelector(".tag-cloud")
-            ? tagsIn("[data-public-tag]")
-            : (saved?.cloud ?? []);
         try {
-            window.localStorage.setItem(SEEN, JSON.stringify({ notes, total, latest, at, cloud }));
+            window.localStorage.setItem(SEEN, JSON.stringify({ notes, total, latest, at }));
         } catch {
             // Not remembered; this page still knows them.
         }
-        const tags = [...new Set([...cloud, ...notes.flatMap((note) => note.tags ?? [])])].sort();
-        return { notes, total, at, fresh, tags };
+        return { notes, total, at, fresh, tags: [] };
     }
 
     window.noteMemory = remember();

@@ -40,7 +40,7 @@ If you later need several instances or managed backups, move to PostgreSQL on RD
 6. **Terminate TLS in front of it**, either an Application Load Balancer with an ACM certificate or a reverse proxy such as Caddy on the same host. The app redirects HTTP to HTTPS, so the proxy must send `X-Forwarded-Proto`.
 7. **Point the load balancer health check at `/healthz/`.** Do not use `/`, which redirects.
 8. **DNS:** point the domain (the repository `CNAME` is `ziugod.site`) at the load balancer or the instance.
-9. **Create the first account** inside the container: `python manage.py createsuperuser`. There is no public sign-up.
+9. **Create the first account** inside the container: `python manage.py createsuperuser`. There is no public sign-up, and no password reset by e-mail: an administrator sets a new password in the admin.
 10. **Back up** `/data/db.sqlite3` regularly (EBS snapshots, or `sqlite3 db.sqlite3 ".backup 'file'"` copied to S3).
 11. **Security group:** open 80/443 to the world, keep 8000 closed except from the load balancer, and avoid exposing SSH publicly.
 
@@ -60,7 +60,7 @@ Titles and texts of private notes are stored encrypted (AES-256-GCM). Each user 
 - **Setting up.** Each author creates a vault (the "vault" button) and writes down the recovery code shown once. Their older private notes are encrypted then. **Backups made before that still hold them in plain text.**
 - **Accounts you create.** A password set in the admin cannot protect a vault: the user changes it first.
 - **A lost password and recovery code mean lost private notes.** A reset in the admin keeps them locked until the recovery code is used. So does `manage.py changepassword`.
-- **What stays visible** in the database: author, dates, the approximate size and the number of private notes. They have no tags there, and `[[links]]` pointing at them do not resolve.
+- **What stays visible** in the database: author, dates, the approximate size and the number of private notes. Their tags are not stored either (the author's tag list and filter read them from the opened text while the vault is unlocked), and `[[links]]` pointing at them do not resolve.
 - **Memory.** Each sign-in takes about 32 MiB for a fraction of a second (`NOTES_KDF_LOG2_N`).
 - Changing `SECRET_KEY` only signs everybody out; no note is lost.
 
@@ -86,6 +86,7 @@ Three layers, from cheapest to strictest:
 `deploy/docker-compose.yml` runs the app and nginx together; its defaults are the limits, each overridable through the environment. **The nginx configuration has not been run yet**: try it before relying on it (`docker compose up --build`, then `docker compose exec nginx nginx -t`).
 
 - **`TRUSTED_PROXIES` must match the setup.** It is the number of proxies in front of the app. Leave it at `0` behind a proxy and every visitor shares one sign-in limit; raise it with no proxy and visitors can forge their address. The compose file sets `1`.
+- **What the sign-in limit counts.** Failures per address and user name, and per address alone; IPv6 addresses count by network (`LOGIN_IPV6_PREFIX`, a /64). The name is counted in the form Django signs it in, and a try is counted before its password is checked, so neither another spelling nor simultaneous requests buy more guesses.
 - **TLS.** nginx here listens in plain HTTP. With a load balancer or CDN ending TLS in front of it, set `REAL_IP_FROM` to its address range and `FORWARDED_PROTO='$http_x_forwarded_proto'`, and do not leave port 80 open to anyone else. Without one, add certificates and a `listen 443 ssl` server to the template.
 - **With a load balancer and no nginx**, the equivalent of layer 2 is AWS WAF rate-based rules, billed separately.
 - None of this stops a large distributed attack; that needs protection at the edge (a CDN or WAF).

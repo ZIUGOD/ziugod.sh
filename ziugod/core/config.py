@@ -77,6 +77,10 @@ NOTE_RECENT_DAYS = _int("NOTE_RECENT_DAYS", 3)  # days a note keeps the NEW badg
 NOTE_EDITOR_ROWS = _int("NOTE_EDITOR_ROWS", 14, minimum=1)
 STATUS_MAX_LENGTH = _int("STATUS_MAX_LENGTH", 160, minimum=1)  # schema
 
+# Longest note the forms accept, in characters. Every view of a note renders its
+# whole text, so this bounds the work one note can ask of the server.
+NOTE_CONTENT_MAX_LENGTH = _int("NOTE_CONTENT_MAX_LENGTH", 1_000, minimum=1_000)
+
 # --- Markdown ----------------------------------------------------------------
 # Notes, titles and statuses are stored as raw text and rendered on read. Raw
 # HTML is always escaped, except a few bare tags (see core/markdown/extras.py).
@@ -135,7 +139,13 @@ BRAKE_FORM_WAIT_MS = _int("BRAKE_FORM_WAIT_MS", 10_000)  # before sending a form
 # Asked of every new or changed password (sign-in itself is untouched, and
 # passwords already set keep working). Django also refuses common passwords,
 # all-digit ones and those too similar to the user's name or e-mail.
-PASSWORD_MIN_LENGTH = _int("PASSWORD_MIN_LENGTH", 20, minimum=8)
+PASSWORD_MIN_LENGTH = _int("PASSWORD_MIN_LENGTH", 24, minimum=8)
+# Longest password the fields take. 64 or more leaves room for passphrases and
+# password managers. Anyone whose password is longer than this can no longer
+# type it, so think twice before lowering it.
+PASSWORD_MAX_LENGTH = _int(
+    "PASSWORD_MAX_LENGTH", 64, minimum=max(64, PASSWORD_MIN_LENGTH)
+)
 # Characters of each kind a password needs; 0 stops asking for that kind.
 PASSWORD_MIN_LOWERCASE = _int("PASSWORD_MIN_LOWERCASE", 1)
 PASSWORD_MIN_UPPERCASE = _int("PASSWORD_MIN_UPPERCASE", 1)
@@ -167,6 +177,9 @@ LOGIN_THROTTLE_ENABLED = _bool("LOGIN_THROTTLE_ENABLED", True)
 LOGIN_MAX_FAILURES = _int("LOGIN_MAX_FAILURES", 5, minimum=1)  # one address and name
 LOGIN_MAX_FAILURES_PER_ADDRESS = _int("LOGIN_MAX_FAILURES_PER_ADDRESS", 20, minimum=1)
 LOGIN_LOCK_MINUTES = _int("LOGIN_LOCK_MINUTES", 15, minimum=1)
+# IPv6 addresses sharing this many leading bits count as one visitor: a single
+# connection usually gets a whole /64. 128 counts every address on its own.
+LOGIN_IPV6_PREFIX = _int("LOGIN_IPV6_PREFIX", 64, minimum=16)
 # Proxies in front of the app (nginx or a load balancer: 1). With 0 the visitor's
 # address is the one connecting; behind a proxy that would be the proxy itself,
 # and everybody would share one limit.
@@ -227,7 +240,6 @@ DATABASE_PATH = _str("DATABASE_PATH", str(BASE_DIR / "db.sqlite3"))
 LOG_LEVEL = _str("LOG_LEVEL", "INFO")
 LANGUAGE_CODE = _str("LANGUAGE_CODE", "en-us")
 TIME_ZONE = _str("TIME_ZONE", "America/Sao_Paulo")
-PASSWORD_RESET_TIMEOUT = _int("PASSWORD_RESET_TIMEOUT", 3600 * 24)
 USE_X_FORWARDED_PROTO = _bool("USE_X_FORWARDED_PROTO", False)
 # Path answered by the load balancer health check (see core/middleware.py).
 HEALTHCHECK_PATH = _str("HEALTHCHECK_PATH", "/healthz/")

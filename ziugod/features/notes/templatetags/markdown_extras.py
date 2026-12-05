@@ -1,6 +1,7 @@
 """Markdown filters. Everything a user writes is shown through one of these.
 
 markdown          note content (blocks and inline formatting)
+markdown_own      the same for the viewer's own note: its #tags are links
 markdown_excerpt  the first N characters of the rendered content
 markdown_inline   titles and statuses (formatting only, safe inside links)
 markdown_plain    titles without the marks, for <title> and attributes
@@ -43,12 +44,12 @@ def _tag_url(name: str) -> str:
     return reverse("tag", args=[name])
 
 
-def _render(value, viewer=None) -> str:
+def _render(value, viewer=None, tag_url=None) -> str:
     # Safe because the renderer escapes raw HTML (see core/markdown/renderer.py).
     return render_markdown(
         value or "",
         resolve_titles=lambda titles: _resolve_titles(titles, viewer),
-        tag_url=_tag_url,
+        tag_url=tag_url,
     )
 
 
@@ -57,6 +58,13 @@ def markdown_filter(value, viewer=None):
     if not config.MARKDOWN_ENABLED:
         return linebreaksbr(value or "")
     return mark_safe(_render(value, viewer))
+
+
+@register.filter(name="markdown_own", is_safe=True)
+def markdown_own(value, viewer):
+    if not config.MARKDOWN_ENABLED:
+        return linebreaksbr(value or "")
+    return mark_safe(_render(value, viewer, tag_url=_tag_url))
 
 
 @register.filter(name="markdown_excerpt", is_safe=True)

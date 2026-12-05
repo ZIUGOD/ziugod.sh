@@ -38,6 +38,29 @@ def _count(number: int, noun: str) -> str:
     return f"{number} {noun}{'' if number == 1 else 's'}"
 
 
+class MaximumLengthValidator:
+    """Refuses what the password fields would not take (see `limit_length`)."""
+
+    def __init__(self, max_length=128):
+        self.max_length = max_length
+
+    def validate(self, password, user=None):
+        if len(password) > self.max_length:
+            raise ValidationError(
+                f"This password has more than {self.max_length} characters.",
+                code="password_too_long",
+            )
+
+    def get_help_text(self):
+        return f"Your password can have at most {self.max_length} characters."
+
+
+def limit_length(form, *fields: str) -> None:
+    """Keep the browser from taking more than a password may have."""
+    for name in fields:
+        form.fields[name].widget.attrs["maxlength"] = config.PASSWORD_MAX_LENGTH
+
+
 class ComplexityValidator:
     """Asks for a minimum of each kind of character and of different ones."""
 

@@ -37,7 +37,7 @@ def page_tools(request) -> dict:
         # The address of note 0: the script puts the real id in its place.
         "note": reverse("read_note", args=[0]),
         # Likewise for the notes of a tag.
-        "tag": reverse("tag", args=["0"]),
+        "tag": reverse("tag", args=["0"]) if name else "",
         "source": config.SOURCE_URL,
     }
     return {

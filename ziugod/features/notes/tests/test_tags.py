@@ -67,7 +67,8 @@ class TaggedNoteTests(TestCase):
     def names(self, note):
         return sorted(note.tags.values_list("name", flat=True))
 
-    def listed(self, name):
+    def listed(self, name, user=None):
+        self.client.force_login(user or self.owner)
         response = self.client.get(reverse("tag", args=[name]))
         return sorted(note.title for note in response.context["notes"])
 
@@ -103,28 +104,32 @@ class TaggedNoteTests(TestCase):
 
         self.assertEqual(self.names(note), ["a", "b"])
 
-    def test_private_tags_show_only_to_the_owner(self):
-        for user in (None, self.other, self.admin, self.owner):
+    def test_tags_are_listed_and_searched_only_by_their_owner(self):
+        for user in (self.other, self.admin, self.owner):
             with self.subTest(user=user):
-                self.client.logout()
-                if user:
-                    self.client.force_login(user)
+                self.client.force_login(user)
                 mine = user == self.owner
                 cloud = {tag["name"]: tag["total"] for tag in tag_counts(user, 50)}
 
-                self.assertEqual("plot" in cloud, mine)
-                self.assertEqual(cloud["shared"], 1 + mine)
-                self.assertEqual(self.listed("plot"), ["Hidden"] if mine else [])
                 self.assertEqual(
-                    "#plot" in self.client.get(reverse("index")).content.decode(), mine
+                    cloud,
+                    {"linux": 1, "linux/wsl": 1, "plot": 1, "shared": 2}
+                    if mine
+                    else {},
                 )
+                self.assertEqual(self.listed("plot", user), ["Hidden"] if mine else [])
+                # Not even the tags of a public note are searched for others.
+                self.assertEqual(self.listed("linux", user), ["Open"] if mine else [])
+                page = self.client.get(reverse("index")).content.decode()
+                self.assertEqual('class="tag-cloud ' in page, mine)
 
-    def test_cloud_marks_public_tags_for_the_browser_memory(self):
-        self.client.force_login(self.owner)
-        response = self.client.get(reverse("index"))
-
-        self.assertContains(response, 'data-public-tag="shared"')
-        self.assertNotContains(response, 'data-public-tag="plot"')
+    def test_visitors_have_no_tags(self):
+        self.assertEqual(tag_counts(None, 50), [])
+        self.assertNotContains(self.client.get(reverse("index")), "tag-cloud")
+        address = reverse("tag", args=["shared"])
+        self.assertRedirects(
+            self.client.get(address), f"{reverse('login')}?next={address}"
+        )
 
     def test_editor_suggests_only_visible_tags(self):
         for user, expected in ((self.owner, True), (self.other, False)):
@@ -134,12 +139,21 @@ class TaggedNoteTests(TestCase):
             self.assertEqual("plot" in response.context["tag_suggestions"], expected)
             self.assertContains(response, 'id="tag-suggestions"')
 
-    def test_note_page_links_its_tags(self):
-        response = self.client.get(reverse("read_note", args=[self.public.pk]))
+    def test_only_the_author_gets_links_on_the_tags_of_a_note(self):
+        page = reverse("read_note", args=[self.public.pk])
+        link = f'href="{reverse("tag", args=["linux/wsl"])}"'
+        for user, linked in ((None, False), (self.other, False), (self.owner, True)):
+            with self.subTest(user=user):
+                self.client.logout()
+                if user:
+                    self.client.force_login(user)
+                response = self.client.get(page)
 
-        self.assertContains(response, f'href="{reverse("tag", args=["linux/wsl"])}"')
+                self.assertContains(response, "#linux/wsl")
+                self.assertEqual(link in response.content.decode(), linked)
 
     def test_unknown_and_invalid_tags(self):
+        self.client.force_login(self.owner)
         self.assertContains(
             self.client.get(reverse("tag", args=["nothing"])), "no matches"
         )

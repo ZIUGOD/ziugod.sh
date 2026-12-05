@@ -5,8 +5,7 @@
             {% for item in tags %}
                 <li>
                     <a href="{% url 'tag' item.name %}"
-                       class="tag-chip"
-                       {% if item.public %}data-public-tag="{{ item.name }}"{% endif %}>#{{ item.name }}</a><span class="tag-total">{{ item.total }}</span>
+                       class="tag-chip">#{{ item.name }}</a><span class="tag-total">{{ item.total }}</span>
                 </li>
             {% endfor %}
         </ul>

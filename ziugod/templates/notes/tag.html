@@ -21,6 +21,12 @@
                         {{ paginator.count }} match{{ paginator.count|pluralize:"es" }} · page {{ page_obj.number }}/{{ paginator.num_pages }}
                     </div>
                 </div>
+                {% if locked %}
+                    <p class="small text-warning" role="status">
+                        Your private notes are locked and are not searched.
+                        <a href="{% url 'vault_unlock' %}?next={{ request.path|urlencode }}">Unlock your vault</a>
+                    </p>
+                {% endif %}
                 {% include "notes/note_list.html" %}
                 <div class="term-actions pt-3 mt-3 term-divider">
                     <a href="{% url 'index' %}" class="btn btn-sm btn-outline-secondary">[&lt;] cd ..</a>

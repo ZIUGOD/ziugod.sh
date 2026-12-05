@@ -56,7 +56,7 @@ server {
         proxy_pass http://ziugod;
     }
 
-    location ~ ^/(accounts/login|admin/login|accounts/password_reset)/$ {
+    location ~ ^/(accounts/login|admin/login)/$ {
         limit_req zone=pages burst=${BURST_PAGES} nodelay;
         limit_req zone=signins burst=${BURST_SIGN_IN} nodelay;
         proxy_pass http://ziugod;

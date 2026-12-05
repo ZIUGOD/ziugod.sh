@@ -20,10 +20,12 @@ import { EditorView, ViewPlugin, drawSelection, keymap, placeholder } from "@cod
 import { classHighlighter } from "@lezer/highlight";
 
 import {
+    atMost,
     countWords,
     indentListItem,
     insertLink,
     outdentListItem,
+    restoredText,
     singleLine,
     toggleTask,
     toggleWrap,
@@ -130,7 +132,7 @@ function tagNames() {
 }
 
 // Word count and the "source mode" switch under the content editor.
-function statusBar(host) {
+function statusBar(host, limit) {
     const bar = document.createElement("div");
     bar.className = "md-editor-bar";
 
@@ -143,18 +145,48 @@ function statusBar(host) {
 
     const button = document.createElement("button");
     button.type = "button";
-    button.className = "btn btn-sm btn-outline-secondary";
-    button.textContent = "[</>] source_mode";
+    button.className = "btn btn-sm md-source";
+    // A switch: its name stays, and screen readers say whether it is on.
+    button.setAttribute("role", "switch");
+    button.setAttribute("aria-label", "source mode");
+    const part = (className, text) => {
+        const span = document.createElement("span");
+        span.className = className;
+        span.textContent = text;
+        span.setAttribute("aria-hidden", "true");
+        return span;
+    };
+    const state = part("md-source-state", "");
+    button.append(part("md-source-name", "[</>] source_mode"), part("md-source-track", ""), state);
 
     bar.append(stats, hint, button);
     host.insertAdjacentElement("afterend", bar);
 
+    let counted = "";
+    const show = (warning) => {
+        stats.textContent = warning ? `${counted} · ${warning}` : counted;
+        stats.classList.toggle("text-warning", Boolean(warning));
+    };
+
     return {
         button,
+        source(on) {
+            button.setAttribute("aria-checked", String(on));
+            button.title = on
+                ? "Source mode is on: the Markdown is shown as typed"
+                : "Source mode is off: the Markdown is previewed as you type";
+            state.textContent = on ? "ON" : "OFF";
+        },
         count(text) {
             const words = countWords(text);
-            const characters = [...text].length;
-            stats.textContent = `${words} ${words === 1 ? "word" : "words"} · ${characters} ${characters === 1 ? "char" : "chars"}`;
+            // With a limit, counted as the browser and the filter count.
+            const characters = limit > 0 ? text.length : [...text].length;
+            const of = limit > 0 ? ` / ${limit}` : "";
+            counted = `${words} ${words === 1 ? "word" : "words"} · ${characters}${of} ${characters === 1 && !of ? "char" : "chars"}`;
+            show(limit > 0 && characters >= limit ? "limit reached" : "");
+        },
+        refused() {
+            show("limit reached: that was not added");
         },
     };
 }
@@ -173,7 +205,7 @@ function mount(field) {
     field.removeAttribute("required");
     field.style.display = "none";
 
-    const bar = inline ? null : statusBar(host);
+    const bar = inline ? null : statusBar(host, field.maxLength);
     const preview = new Compartment();
     const livePreview = inline ? [inlinePreview] : [inlinePreview, tablePreview];
     let sourceMode = !inline && readPreference();
@@ -238,6 +270,9 @@ function mount(field) {
         extensions.push(Prec.highest(keymap.of([{ key: "Enter", run: submit, shift: submit }])));
         extensions.push(singleLine(field.maxLength));
     } else {
+        if (field.maxLength > 0) {
+            extensions.push(atMost(field.maxLength, () => bar.refused()));
+        }
         const rows = Math.max(Number(field.rows) || 10, 6);
         extensions.push(EditorView.theme({ ".cm-content": { minHeight: `${rows * 1.65}em` } }));
     }
@@ -250,7 +285,7 @@ function mount(field) {
     if (bar) {
         const reflect = () => {
             host.classList.toggle("is-source", sourceMode);
-            bar.button.setAttribute("aria-pressed", String(sourceMode));
+            bar.source(sourceMode);
         };
         bar.button.addEventListener("click", () => {
             sourceMode = !sourceMode;
@@ -265,7 +300,10 @@ function mount(field) {
 
     // Text put into the field by another script (a restored draft) is shown.
     field.addEventListener("md-editor:set", () => {
-        view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: field.value } });
+        view.dispatch({
+            changes: { from: 0, to: view.state.doc.length, insert: field.value },
+            annotations: restoredText.of(true),
+        });
     });
 
     // Clicking the field's <label> focuses the editor like it would the field.

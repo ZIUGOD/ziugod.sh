@@ -63,9 +63,16 @@ DATABASES = {
     "default": {
         "ENGINE": "django.db.backends.sqlite3",
         "NAME": config.DATABASE_PATH,
-        # Deleted data is overwritten with zeros, so text that was replaced (or
-        # encrypted) does not stay readable inside the file.
-        "OPTIONS": {"init_command": "PRAGMA secure_delete=ON;"},
+        "OPTIONS": {
+            # Deleted data is overwritten with zeros, so text that was replaced
+            # (or encrypted) does not stay readable inside the file.
+            "init_command": "PRAGMA secure_delete=ON;",
+            # A transaction takes the write lock as it starts, so that what it
+            # reads (is this title free?) still holds when it writes. Others
+            # wait for up to `timeout` seconds.
+            "transaction_mode": "IMMEDIATE",
+            "timeout": 20,
+        },
     }
 }
 
@@ -77,8 +84,6 @@ _CSP = csp.policy(
 SECURE_CSP = _CSP if config.CSP_ENABLED and not config.CSP_REPORT_ONLY else {}
 SECURE_CSP_REPORT_ONLY = _CSP if config.CSP_ENABLED and config.CSP_REPORT_ONLY else {}
 
-PASSWORD_RESET_TIMEOUT = config.PASSWORD_RESET_TIMEOUT
-
 AUTH_PASSWORD_VALIDATORS = [
     {
         "NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator",
@@ -86,6 +91,10 @@ AUTH_PASSWORD_VALIDATORS = [
     {
         "NAME": "django.contrib.auth.password_validation.MinimumLengthValidator",
         "OPTIONS": {"min_length": config.PASSWORD_MIN_LENGTH},
+    },
+    {
+        "NAME": "core.passwords.MaximumLengthValidator",
+        "OPTIONS": {"max_length": config.PASSWORD_MAX_LENGTH},
     },
     {
         "NAME": "core.passwords.ComplexityValidator",

@@ -9,6 +9,7 @@ from markdown_it.token import Token
 
 from .callouts import callout_group
 from .inline import wikilink_label
+from .limits import lines_ahead
 from .slugs import heading_slug
 
 TASK = re.compile(r"\[([ xX])\](?:\s+|$)")
@@ -34,7 +35,7 @@ def _comment_block(state: StateBlock, start: int, end: int, silent: bool) -> boo
     first = _line(state, start)
     if not first.startswith("%%") or "%%" in first[2:]:
         return False
-    for number in range(start + 1, end):
+    for number in lines_ahead(state, start, end):
         if state.sCount[number] < state.blkIndent:
             break
         if _line(state, number).rstrip().endswith("%%"):

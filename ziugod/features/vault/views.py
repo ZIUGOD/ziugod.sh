@@ -9,7 +9,7 @@ from urllib.parse import urlencode
 from django.contrib.auth import update_session_auth_hash
 from django.contrib.auth import views as auth_views
 from django.contrib.auth.decorators import login_required
-from django.db import transaction
+from django.db import IntegrityError, transaction
 from django.http import HttpResponseRedirect
 from django.shortcuts import redirect, render
 from django.urls import reverse
@@ -97,7 +97,11 @@ def setup(request):
     assigned = AssignedPassword.objects.filter(user=request.user).exists()
     form = SetupForm(request, request.POST or None)
     if not assigned and request.method == "POST" and form.is_valid():
-        _, key, code = Vault.create(request.user, form.cleaned_data["password"])
+        try:
+            _, key, code = Vault.create(request.user, form.cleaned_data["password"])
+        except IntegrityError:
+            # Another request set it up at the same moment: its code is the one.
+            return redirect("vault")
         return _show_code(request, key, code)
     context = {
         "form": form,

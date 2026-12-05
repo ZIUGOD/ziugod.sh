@@ -41,7 +41,14 @@
                         {% endif %}
                     </p>
                 </header>
-                <div class="md note-content text-break">{{ note.content|markdown:user }}</div>
+                <div class="md note-content text-break">
+                    {# Tags lead to one's own notes, so only the author gets links. #}
+                    {% if is_author %}
+                        {{ note.content|markdown_own:user }}
+                    {% else %}
+                        {{ note.content|markdown:user }}
+                    {% endif %}
+                </div>
                 <ul class="note-stats list-unstyled small text-secondary">
                     <li>{{ note.content|length }} character{{ note.content|length|pluralize }}</li>
                     <li>{{ note.content|word_count }} word{{ note.content|word_count|pluralize }}</li>

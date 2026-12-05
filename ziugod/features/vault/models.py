@@ -1,5 +1,5 @@
 from django.conf import settings
-from django.db import models
+from django.db import models, transaction
 from django.views.decorators.debug import sensitive_variables
 
 from . import crypto
@@ -39,7 +39,10 @@ class Vault(models.Model):
         vault.proof = crypto.encrypt(key, _PROOF, vault._context("proof"))
         vault.lock_with_password(key, password)
         code = vault.new_recovery_code(key)
-        vault.save(force_insert=True)
+        # In a block of its own: if the user got a vault meanwhile, the
+        # IntegrityError leaves the surrounding transaction usable.
+        with transaction.atomic():
+            vault.save(force_insert=True)
         return vault, key, code
 
     @sensitive_variables()

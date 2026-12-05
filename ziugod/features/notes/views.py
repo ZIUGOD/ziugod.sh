@@ -3,7 +3,8 @@ from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.core.paginator import EmptyPage, PageNotAnInteger, Paginator
-from django.db.models import Max
+from django.db import transaction
+from django.db.models import Max, Q
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.cache import add_never_cache_headers
@@ -15,7 +16,7 @@ from core import config
 from core.markdown.tags import tag_key
 from core.tools import SAVED_COOKIE
 from features.vault.keys import current_key
-from features.vault.notes import open_note, store_note
+from features.vault.notes import open_note, sealed_tags, store_note
 from features.vault.views import with_next
 
 from .forms import NoteForm, StatusForm
@@ -100,31 +101,59 @@ def _locked(request):
     return redirect(with_next("vault_unlock", request.get_full_path()))
 
 
-def _tag_suggestions(user):
+def _own_sealed_tags(request) -> dict[int, list[str]]:
+    """The tags of the visitor's encrypted notes, if their vault is open."""
+    if not request.user.is_authenticated:
+        return {}
+    return sealed_tags(request.user, current_key(request))
+
+
+def _tag_suggestions(request):
     """Tags the editor offers while a "#" is typed."""
     if not config.TAG_SUGGESTIONS:
         return []
-    return [tag["name"] for tag in tag_counts(user, config.TAG_SUGGESTIONS)]
+    sealed = _own_sealed_tags(request).values()
+    tags = tag_counts(request.user, config.TAG_SUGGESTIONS, sealed)
+    return [tag["name"] for tag in tags]
 
 
 @require_safe
 def index(request):
     context = _paginate(request, _listing(request.user))
+    sealed = {}
     if config.TAG_CLOUD_ENABLED:
-        tags = tag_counts(request.user, config.TAG_CLOUD_SIZE)
+        sealed = _own_sealed_tags(request)
+        tags = tag_counts(request.user, config.TAG_CLOUD_SIZE, sealed.values())
         context["tags"] = sorted(tags, key=lambda tag: tag["name"])
-    return _render_list(request, "notes/index.html", context)
+    response = _render_list(request, "notes/index.html", context)
+    if any(sealed.values()):
+        add_never_cache_headers(response)
+    return response
 
 
+@login_required
+@never_cache
 @require_safe
 def tag(request, name):
-    """The notes filed under a tag. A tag nobody uses and one that only hidden
-    notes use look the same: an empty list."""
+    """The visitor's own notes filed under a tag, the encrypted ones included
+    while their vault is open. Other people's tags cannot be searched."""
     key = tag_key(name)
     if not key:
         raise Http404("Not a tag.")
-    context = _paginate(request, _listing(request.user).filter(tags__name=key))
+    sealed = _own_sealed_tags(request)
+    filed = Note.tags.through.objects.filter(tag__name=key).values("note_id")
+    encrypted = [pk for pk, names in sealed.items() if key in names]
+    notes = _listing(request.user).filter(
+        Q(pk__in=filed) | Q(pk__in=encrypted), author=request.user
+    )
+    context = _paginate(request, notes)
     context["tag"] = key
+    context["locked"] = (
+        current_key(request) is None
+        and Note.objects.filter(
+            author=request.user, title_cipher__isnull=False
+        ).exists()
+    )
     return _render_list(request, "notes/tag.html", context)
 
 
@@ -191,6 +220,19 @@ def edit_status(request):
     )
 
 
+@sensitive_variables()
+def _validate_and_store(form, key):
+    """The saved note, or None if the form is not valid.
+
+    One transaction, so that of two saves made at the same moment the second one
+    sees the title of the first.
+    """
+    with transaction.atomic():
+        if not form.is_valid():
+            return None
+        return store_note(form.save(commit=False), key)
+
+
 @login_required
 @never_cache
 @sensitive_post_parameters("title", "content")
@@ -200,15 +242,14 @@ def create_note(request):
     if request.method == "POST":
         key = current_key(request)
         form = NoteForm(request.POST, instance=Note(author=request.user), key=key)
+        note = _validate_and_store(form, key)
 
-        if form.is_valid():
-            note = store_note(form.save(commit=False), key)
-
+        if note:
             return _saved(redirect("read_note", note_pk=note.pk), "new")
     else:
         form = NoteForm()
 
-    context = {"form": form, "tag_suggestions": _tag_suggestions(request.user)}
+    context = {"form": form, "tag_suggestions": _tag_suggestions(request)}
     return render(request, "notes/create_note.html", context)
 
 
@@ -254,18 +295,17 @@ def update_note(request, note_pk):
 
     if request.method == "POST":
         form = NoteForm(request.POST, instance=note, key=key)
+        stored = _validate_and_store(form, key)
 
-        if form.is_valid():
-            note = store_note(form.save(commit=False), key)
-
-            return _saved(redirect("read_note", note_pk=note.pk), str(note.pk))
+        if stored:
+            return _saved(redirect("read_note", note_pk=stored.pk), str(stored.pk))
     else:
         form = NoteForm(instance=note, key=key)
 
     context = {
         "form": form,
         "note": note,
-        "tag_suggestions": _tag_suggestions(request.user),
+        "tag_suggestions": _tag_suggestions(request),
     }
     return render(request, "notes/update_note.html", context)
 

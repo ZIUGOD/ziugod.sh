@@ -5,8 +5,12 @@ from django.views.decorators.debug import sensitive_variables
 
 from features.vault.views import after_sign_in
 
+from .forms import SignInForm
+
 
 class LoginView(auth_views.LoginView):
+    authentication_form = SignInForm
+
     @sensitive_variables()
     def form_valid(self, form):
         # Django signs the user in; then their private notes are unlocked.

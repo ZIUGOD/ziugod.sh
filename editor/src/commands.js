@@ -1,7 +1,7 @@
 // Editing shortcuts, written against EditorState so they are tested in Node.
 
 import { indentLess, indentMore } from "@codemirror/commands";
-import { EditorSelection, EditorState } from "@codemirror/state";
+import { Annotation, EditorSelection, EditorState } from "@codemirror/state";
 
 const TASK = /^(\s*(?:>\s*)*(?:[-*+]|\d+[.)])\s+\[)([ xX])\]/;
 const LIST_ITEM = /^(\s*(?:>\s*)*(?:[-*+]|\d+[.)])\s+)/;
@@ -112,6 +112,30 @@ export function wrapTypedOverSelection(state, text) {
         };
     });
     return state.update(changes, { userEvent: "input.format" });
+}
+
+// Marks text put in by the page itself, such as a restored draft: it is shown
+// whole even when too long, and the server says so on saving.
+export const restoredText = Annotation.define();
+
+// Note texts: nothing that makes them longer than the field allows is taken.
+// Shortening stays possible, also in a note that is past the limit already.
+export function atMost(limit, refused = () => {}) {
+    return EditorState.transactionFilter.of((transaction) => {
+        const { length } = transaction.newDoc;
+        const taken =
+            !transaction.docChanged ||
+            length <= limit ||
+            length <= transaction.startState.doc.length ||
+            transaction.annotation(restoredText) ||
+            transaction.isUserEvent("undo") ||
+            transaction.isUserEvent("redo");
+        if (taken) {
+            return transaction;
+        }
+        refused();
+        return [];
+    });
 }
 
 // Titles and statuses: one line, never longer than the field allows.

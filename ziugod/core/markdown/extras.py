@@ -12,10 +12,13 @@ from markdown_it.common.utils import escapeHtml
 from markdown_it.rules_block import StateBlock
 from markdown_it.rules_inline import StateInline
 
+from .limits import lines_ahead
+
 # Keep in sync with HTML_TAGS in editor/src/syntax.js (a server test compares).
 HTML_TAGS = ("u", "kbd", "mark", "small", "sup", "sub")
 
-_OPEN_TAG = re.compile(rf"<({'|'.join(HTML_TAGS)})>", re.IGNORECASE)
+_OPEN_TAG = re.compile(rf"<({'|'.join(HTML_TAGS)})>", re.IGNORECASE | re.ASCII)
+_ANY_TAG = re.compile(rf"<(/?)({'|'.join(HTML_TAGS)})>", re.IGNORECASE | re.ASCII)
 _LINE_BREAK = re.compile(r"<br\s*/?>", re.IGNORECASE)
 
 _DETAILS_OPEN = re.compile(r"<details( open)?>[ \t]*", re.IGNORECASE)
@@ -31,14 +34,27 @@ _REMOTE = re.compile(r"https?://", re.IGNORECASE)
 # --- Inline tags -------------------------------------------------------------
 
 
-def _closing_tag(src: str, start: int, end: int, name: str) -> re.Match | None:
-    """The "</name>" that matches an opening tag ending at ``start``."""
-    depth = 1
-    for match in re.compile(rf"<(/?){name}>", re.IGNORECASE).finditer(src, start, end):
-        depth += -1 if match.group(1) else 1
-        if depth == 0:
-            return match
-    return None
+def _tag_pairs(src: str) -> dict[int, re.Match]:
+    """For each opening tag, by where it ends, the closing tag that matches it."""
+    pairs: dict[int, re.Match] = {}
+    unclosed: dict[str, list[int]] = {}
+    for match in _ANY_TAG.finditer(src):
+        waiting = unclosed.setdefault(match.group(2).lower(), [])
+        if not match.group(1):
+            waiting.append(match.end())
+        elif waiting:
+            pairs[waiting.pop()] = match
+    return pairs
+
+
+def _closing_tag(state: StateInline, opened: int) -> re.Match | None:
+    """The tag closing the one that ends at ``opened``, within the current text."""
+    # Paired once per text: looking ahead from every tag would take quadratic time.
+    pairs = getattr(state, "tag_pairs", None)
+    if pairs is None:
+        pairs = state.tag_pairs = _tag_pairs(state.src)
+    closing = pairs.get(opened)
+    return closing if closing and closing.end() <= state.posMax else None
 
 
 def _html_tag(state: StateInline, silent: bool) -> bool:
@@ -55,7 +71,7 @@ def _html_tag(state: StateInline, silent: bool) -> bool:
     if not opening:
         return False
     name = opening.group(1).lower()
-    closing = _closing_tag(state.src, opening.end(), state.posMax, name)
+    closing = _closing_tag(state, opening.end())
     if not closing:
         return False
 
@@ -81,8 +97,11 @@ def _details_end(state: StateBlock, start: int, end: int) -> int | None:
     """The line closing the <details> opened on ``start``, skipping code."""
     depth = 1
     fence = ""
-    for number in range(start + 1, end):
+    for number in lines_ahead(state, start, end):
         text = _text(state, number)
+        # Only fences and tags matter, and both start with one of these.
+        if not text.startswith(("<", "`", "~")):
+            continue
         marker = _FENCE.match(text)
         if fence:
             if marker and marker.group(1).startswith(fence):

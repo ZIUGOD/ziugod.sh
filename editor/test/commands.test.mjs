@@ -7,6 +7,8 @@ import {
     countWords,
     indentListItem,
     insertLink,
+    atMost,
+    restoredText,
     singleLine,
     toggleTask,
     toggleWrap,
@@ -72,6 +74,23 @@ test("single-line fields strip line breaks and respect the maximum length", () =
     const pasted = state.update({ changes: { from: 3, insert: "\ndef\nghi" } }).state;
 
     assert.equal(pasted.doc.toString(), "abc def ");
+});
+
+test("a text takes nothing past its limit, but can always be shortened", () => {
+    let refused = 0;
+    const state = makeState("abcdef", { extensions: [atMost(8, () => refused++)] });
+    const after = (spec, from = state) => from.update(spec).state.doc.toString();
+
+    assert.equal(after({ changes: { from: 6, insert: "gh" } }), "abcdefgh");
+    assert.equal(after({ changes: { from: 6, insert: "ghi" } }), "abcdef");
+    assert.equal(refused, 1);
+
+    const long = makeState("abcdefghijkl", { extensions: [atMost(8)] });
+    assert.equal(after({ changes: { from: 0, to: 2 } }, long), "cdefghijkl");
+    assert.equal(after({ changes: { from: 0, insert: "x" } }, long), "abcdefghijkl");
+
+    const restored = { changes: { from: 6, insert: "ghijkl" }, annotations: restoredText.of(true) };
+    assert.equal(after(restored), "abcdefghijkl");
 });
 
 test("word count ignores bare punctuation and counts accented words", () => {

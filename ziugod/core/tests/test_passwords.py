@@ -6,7 +6,7 @@ from core import config
 from core.passwords import ComplexityValidator
 
 # A password that exists only in these tests.
-LONG_AND_MIXED = "Vq7#mLz2!tRw9@pXe4&kBn6"
+LONG_AND_MIXED = "Vq7#mLz2!tRw9@pXe4&kBn6Wx3?Jm8!Ts5&Hd2^"
 
 
 def codes(check, password):
@@ -62,4 +62,5 @@ class ConfiguredRulesTests(SimpleTestCase):
         self.assertIn("password_too_short", codes(validate_password, short))
 
     def test_long_mixed_password_is_accepted(self):
-        validate_password(LONG_AND_MIXED * (config.PASSWORD_MIN_LENGTH // 20 + 1))
+        length = max(len(LONG_AND_MIXED), config.PASSWORD_MIN_LENGTH)
+        validate_password((LONG_AND_MIXED * 4)[:length])

@@ -8,7 +8,7 @@ from django.contrib.auth.admin import UserAdmin as DjangoUserAdmin
 from django.shortcuts import redirect
 from django.views.decorators.debug import sensitive_variables
 
-from core.passwords import PERSONAL_ATTRIBUTES, show_checklist
+from core.passwords import PERSONAL_ATTRIBUTES, limit_length, show_checklist
 
 from .models import AssignedPassword
 
@@ -23,6 +23,7 @@ def _mark_assigned(user) -> None:
 class UserCreationForm(auth_forms.AdminUserCreationForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        limit_length(self, "password1", "password2")
         show_checklist(
             self, "password1", "password2", personal_fields=PERSONAL_ATTRIBUTES
         )
@@ -31,6 +32,7 @@ class UserCreationForm(auth_forms.AdminUserCreationForm):
 class PasswordResetForm(auth_forms.AdminPasswordChangeForm):
     def __init__(self, user, *args, **kwargs):
         super().__init__(user, *args, **kwargs)
+        limit_length(self, "password1", "password2")
         show_checklist(self, "password1", "password2", user=user)
 
     @sensitive_variables()
@@ -52,6 +54,7 @@ class UserAdmin(DjangoUserAdmin):
 
     class Media:
         css = {"all": ("core/css/password.css",)}
+        js = ("core/js/limit.js",)
         js = ("core/js/password.js",)
 
     def save_model(self, request, obj, form, change):

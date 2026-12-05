@@ -20,9 +20,9 @@ from features.vault.keys import COOKIE
 from features.vault.models import AssignedPassword, Vault
 
 # Passwords that exist only in these tests.
-OWN = "Vq7#mLz2!tRw9@pXe4&kBn6"
-NEW = "Hd3$qWm8^sYc5*jFa1%gUt0"
-BY_ADMIN = "Pn6!zXe2@Kv9#rTb4$Qs8&dL"
+OWN = "Vq7#mLz2!tRw9@pXe4&kBn6Wx3?Jm8!Ts5&Hd2^"
+NEW = "Hd3$qWm8^sYc5*jFa1%gUt0Wx3?Jm8!Ts5&Hd2^"
+BY_ADMIN = "Pn6!zXe2@Kv9#rTb4$Qs8&dLWx3?Jm8!Ts5&Hd2^"
 
 SECRET_TITLE = "Orchid heist"
 SECRET_TEXT = "the key is under the walrus #contraband"
@@ -169,6 +169,46 @@ class EncryptedNoteTests(VaultCase):
         )
         self.assertFalse(Tag.objects.exists())
         self.assert_not_in_database(*FRAGMENTS)
+
+    def test_the_author_filters_encrypted_notes_by_tag_while_unlocked(self):
+        self.set_up_vault()
+        self.write()
+        self.write(title="Open", content="#contraband in public", private=False)
+        address = reverse("tag", args=["contraband"])
+
+        response = self.client.get(address)
+        self.assertContains(response, SECRET_TITLE)
+        self.assertContains(response, "Open")
+        self.assertIn("no-store", response["Cache-Control"])
+        cloud = self.client.get(reverse("index"))
+        self.assertEqual(cloud.context["tags"], [{"name": "contraband", "total": 2}])
+        self.assertIn("no-store", cloud["Cache-Control"])
+        # Reading the tags stores nothing about them.
+        self.assertEqual(Tag.objects.get().notes.count(), 1)
+
+        self.client.post(reverse("vault_lock"))
+        response = self.client.get(address)
+        self.assertNotContains(response, SECRET_TITLE)
+        self.assertContains(response, "are not searched")
+        self.assertEqual(
+            self.client.get(reverse("index")).context["tags"],
+            [{"name": "contraband", "total": 1}],
+        )
+
+    def test_nobody_else_finds_an_encrypted_note_by_its_tag(self):
+        self.set_up_vault()
+        self.write()
+        self.client.logout()
+        for name in ("other", "boss"):
+            with self.subTest(name=name):
+                self.sign_in(name)
+
+                response = self.client.get(reverse("tag", args=["contraband"]))
+
+                self.assertEqual(list(response.context["notes"]), [])
+                self.assertNotContains(response, "are not searched")
+                self.assertEqual(self.client.get(reverse("index")).context["tags"], [])
+                self.client.logout()
 
     def test_titles_stay_unique_among_the_authors_encrypted_notes(self):
         self.set_up_vault()
@@ -408,6 +448,17 @@ class SetupTests(VaultCase):
         self.assertEqual(Vault.objects.count(), 1)
         self.assert_not_in_database(code, code.replace("-", ""), OWN)
         self.assertRedirects(self.client.get(reverse("vault_setup")), reverse("vault"))
+
+    def test_a_vault_made_by_a_simultaneous_request_is_not_an_error(self):
+        self.set_up_vault()
+        first = bytes(Vault.objects.get().password_lock)
+
+        # As the second of two requests sees it: no vault when it looked.
+        with mock.patch("features.vault.views._vault_of", return_value=None):
+            response = self.client.post(reverse("vault_setup"), {"password": OWN})
+
+        self.assertRedirects(response, reverse("vault"), fetch_redirect_response=False)
+        self.assertEqual(bytes(Vault.objects.get().password_lock), first)
 
     def test_a_weak_password_cannot_protect_a_vault(self):
         get_user_model().objects.create_user("weak", password="short")

@@ -4,14 +4,20 @@ Two counts are kept: for one address trying one user name, and for one address
 whatever the name. Nothing is counted per name alone, so nobody can lock the
 owner of an account out from somewhere else. A count is forgotten once
 LOGIN_LOCK_MINUTES pass without a new failure.
+
+A try is counted before the password is checked (`claim`), so tries made at the
+same moment cannot all get through, and is given back if it did not fail.
 """
 
 import hashlib
+import ipaddress
 import logging
 import math
+import unicodedata
 from datetime import timedelta
 
 from django.contrib.auth.signals import user_logged_in, user_login_failed
+from django.db import transaction
 from django.db.models import F
 from django.utils import timezone
 
@@ -20,6 +26,11 @@ from core import config
 from .models import LoginFailure
 
 logger = logging.getLogger(__name__)
+
+# Where a request keeps the counts it was charged for a try not yet decided.
+_CLAIM = "_login_claim"
+# User names are far shorter; this only bounds the work of normalising one.
+_NAME_LIMIT = 1_000
 
 
 def client_address(request) -> str:
@@ -33,17 +44,45 @@ def client_address(request) -> str:
     return request.META.get("REMOTE_ADDR", "")
 
 
+def network_of(address: str) -> str:
+    """What counts as one visitor: an IPv4 address, or an IPv6 network, since a
+    single connection is usually given a whole one."""
+    try:
+        ip = ipaddress.ip_address(address)
+    except ValueError:
+        return address
+    if ip.version == 4:
+        return str(ip)
+    if ip.ipv4_mapped:
+        return str(ip.ipv4_mapped)
+    prefix = min(config.LOGIN_IPV6_PREFIX, 128)
+    return str(ipaddress.IPv6Network((int(ip), prefix), strict=False))
+
+
+def _normalised(username: str) -> str:
+    """One spelling per account. Django signs in the NFKC form of what is typed,
+    so full-width or other look-alike letters must count as the same name."""
+    name = unicodedata.normalize("NFKC", username[:_NAME_LIMIT].strip())
+    return name.strip().casefold()
+
+
 def _key(*parts: str) -> str:
     return hashlib.sha256("\n".join(parts).encode()).hexdigest()
 
 
+def _name_key(request, username: str) -> str:
+    return _key("name", network_of(client_address(request)), _normalised(username))
+
+
+def _address_key(request) -> str:
+    return _key("address", network_of(client_address(request)))
+
+
 def _keys(request, username: str) -> dict[str, int]:
     """The counts a sign-in of `username` falls under, with their limits."""
-    address = client_address(request)
-    name = username.strip().casefold()
     return {
-        _key("name", address, name): config.LOGIN_MAX_FAILURES,
-        _key("address", address): config.LOGIN_MAX_FAILURES_PER_ADDRESS,
+        _name_key(request, username): config.LOGIN_MAX_FAILURES,
+        _address_key(request): config.LOGIN_MAX_FAILURES_PER_ADDRESS,
     }
 
 
@@ -51,29 +90,65 @@ def _lock_time() -> timedelta:
     return timedelta(minutes=config.LOGIN_LOCK_MINUTES)
 
 
-def seconds_to_wait(request, username: str) -> int:
-    """0 if this sign-in may be tried, else how long until it may."""
+def _add_rows(keys, now) -> None:
+    LoginFailure.objects.bulk_create(
+        [LoginFailure(key=key, last=now) for key in keys], ignore_conflicts=True
+    )
+
+
+def claim(request, username: str) -> int:
+    """Count a try about to be made. Returns 0 if it may be made, and otherwise,
+    counting nothing, the seconds to wait.
+
+    Settle it afterwards: the sign-in signals do, or `release`.
+    """
+    if not config.LOGIN_THROTTLE_ENABLED:
+        return 0
     limits = _keys(request, username)
     now = timezone.now()
-    recent = LoginFailure.objects.filter(key__in=limits, last__gt=now - _lock_time())
-    waits = [
-        (row.last + _lock_time() - now).total_seconds()
-        for row in recent
-        if row.count >= limits[row.key]
-    ]
-    return math.ceil(max(waits)) if waits else 0
+    with transaction.atomic():
+        # Writing first makes tries made at the same moment take turns.
+        LoginFailure.objects.filter(last__lte=now - _lock_time()).delete()
+        rows = LoginFailure.objects.select_for_update().filter(key__in=limits)
+        waits = [
+            (row.last + _lock_time() - now).total_seconds()
+            for row in rows
+            if row.count >= limits[row.key]
+        ]
+        if waits:
+            return max(1, math.ceil(max(waits)))
+        _add_rows(limits, now)
+        LoginFailure.objects.filter(key__in=limits).update(count=F("count") + 1)
+    setattr(request, _CLAIM, set(limits))
+    return 0
+
+
+def _take_claim(request) -> set[str]:
+    return request.__dict__.pop(_CLAIM, set())
+
+
+def _give_back(keys) -> None:
+    LoginFailure.objects.filter(key__in=keys, count__gt=0).update(count=F("count") - 1)
+
+
+def release(request) -> None:
+    """Give back a claimed try that neither failed nor signed anyone in."""
+    claimed = _take_claim(request)
+    if claimed:
+        _give_back(claimed)
 
 
 def _record(sender, credentials, request=None, **kwargs):
     if not config.LOGIN_THROTTLE_ENABLED or request is None:
         return
-    keys = _keys(request, str(credentials.get("username", "")))
+    keys = set(_keys(request, str(credentials.get("username", ""))))
+    claimed = _take_claim(request)
     now = timezone.now()
     LoginFailure.objects.filter(last__lte=now - _lock_time()).delete()
-    LoginFailure.objects.bulk_create(
-        [LoginFailure(key=key, last=now) for key in keys], ignore_conflicts=True
-    )
-    LoginFailure.objects.filter(key__in=keys).update(count=F("count") + 1, last=now)
+    _add_rows(keys, now)
+    # A claimed try is counted already.
+    LoginFailure.objects.filter(key__in=keys - claimed).update(count=F("count") + 1)
+    LoginFailure.objects.filter(key__in=keys).update(last=now)
 
 
 def _forget(sender, request, user, **kwargs):
@@ -81,8 +156,9 @@ def _forget(sender, request, user, **kwargs):
     stays: an account of one's own must not buy more guesses at others."""
     if not config.LOGIN_THROTTLE_ENABLED or request is None:
         return
-    name_key = next(iter(_keys(request, user.get_username())))
+    name_key = _name_key(request, user.get_username())
     LoginFailure.objects.filter(key=name_key).delete()
+    _give_back(_take_claim(request) - {name_key})
 
 
 def connect():

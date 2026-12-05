@@ -64,6 +64,9 @@
 
     // The tags on this page and those the browser remembers.
     function tags() {
+        if (!settings.urls.tag) {
+            return []; // visitors have no tags to search
+        }
         const here = [...document.querySelectorAll("a.md-tag, a.tag-chip")].map((tag) =>
             tag.textContent.trim().slice(1).toLowerCase(),
         );
@@ -118,7 +121,7 @@
         // "#name" can be searched even when this browser has never seen it.
         const typed = input.value.trim().toLowerCase();
         const name = typed.slice(1);
-        if (typed.startsWith("#") && TAG_NAME.test(name) && !matches.some((entry) => entry.label === typed)) {
+        if (settings.urls.tag && typed.startsWith("#") && TAG_NAME.test(name) && !matches.some((entry) => entry.label === typed)) {
             matches.push(tagEntry(name, `grep ${typed}`, "search tag"));
         }
         results.replaceChildren(
@@ -144,7 +147,7 @@
         dialog = element("dialog", "palette font-monospace");
         dialog.setAttribute("aria-label", "Command palette");
         input = element("input", "palette-input");
-        Object.assign(input, { type: "text", autocomplete: "off", spellcheck: false, placeholder: "type a command, a note or a #tag" });
+        Object.assign(input, { type: "text", maxLength: 100, autocomplete: "off", spellcheck: false, placeholder: "type a command, a note or a #tag" });
         input.setAttribute("role", "combobox");
         input.setAttribute("aria-label", "Search commands, notes and tags");
         input.setAttribute("aria-controls", "palette-results");

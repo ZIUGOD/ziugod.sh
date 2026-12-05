@@ -10,16 +10,17 @@ from django.core.exceptions import ValidationError
 from django.views.decorators.debug import sensitive_variables
 
 from core import config
-from core.passwords import show_checklist
-from features.security.throttle import seconds_to_wait
+from core.passwords import limit_length, show_checklist
+from features.security.throttle import claim, release
 
 
-def _refuse_while_waiting(request) -> None:
+def _claim_try(request) -> None:
     """These pages ask for a secret again, so guesses made on them count towards
-    the sign-in limit (an open session must not be a way around it)."""
-    if not config.LOGIN_THROTTLE_ENABLED:
-        return
-    wait = seconds_to_wait(request, request.user.get_username())
+    the sign-in limit (an open session must not be a way around it).
+
+    Follow with `_count_failure` if the secret was wrong, `release` if not.
+    """
+    wait = claim(request, request.user.get_username())
     if wait:
         minutes = math.ceil(wait / 60)
         raise ValidationError(
@@ -37,10 +38,11 @@ def _count_failure(request) -> None:
 
 @sensitive_variables()
 def _check_password(request, password: str) -> None:
-    _refuse_while_waiting(request)
+    _claim_try(request)
     if not request.user.check_password(password):
         _count_failure(request)
         raise ValidationError("Wrong password.", code="password_incorrect")
+    release(request)
 
 
 def _password_field(label: str, autocomplete: str) -> forms.CharField:
@@ -48,7 +50,11 @@ def _password_field(label: str, autocomplete: str) -> forms.CharField:
         label=label,
         strip=False,
         widget=forms.PasswordInput(
-            attrs={"class": "form-control", "autocomplete": autocomplete}
+            attrs={
+                "class": "form-control",
+                "autocomplete": autocomplete,
+                "maxlength": config.PASSWORD_MAX_LENGTH,
+            }
         ),
     )
 
@@ -116,10 +122,12 @@ class RecoveryForm(PasswordForm):
         code = self.cleaned_data["recovery_code"]
         if "password" not in self.cleaned_data:
             return code  # the password comes first: no free guesses at the code
+        _claim_try(self.request)
         self.key = self.vault.open_with_code(code)
         if self.key is None:
             _count_failure(self.request)
             raise ValidationError("This recovery code does not open your vault.")
+        release(self.request)
         return code
 
     @sensitive_variables()
@@ -152,13 +160,16 @@ class PasswordChangeForm(auth_forms.PasswordChangeForm):
         for name, field in self.fields.items():
             field.label = labels[name]
             field.widget.attrs["class"] = "form-control"
+        limit_length(self, *labels)
         show_checklist(self, "new_password1", "new_password2", user=user)
 
     @sensitive_variables()
     def clean_old_password(self):
-        _refuse_while_waiting(self.request)
+        _claim_try(self.request)
         try:
-            return super().clean_old_password()
+            old = super().clean_old_password()
         except ValidationError:
             _count_failure(self.request)
             raise
+        release(self.request)
+        return old

@@ -9,6 +9,17 @@ from features.vault.notes import title_in_use
 from .models import DUPLICATE_TITLE, STATUS_MAX_LENGTH, Note
 
 
+def check_content_length(content: str) -> str:
+    limit = config.NOTE_CONTENT_MAX_LENGTH
+    # A line break arrives as two characters, and the browser counts it as one.
+    length = len(content.replace("\r\n", "\n"))
+    if length > limit:
+        raise forms.ValidationError(
+            f"This note has {length:,} characters; the limit is {limit:,}."
+        )
+    return content
+
+
 class NoteForm(forms.ModelForm):
     class Meta:
         model = Note
@@ -41,6 +52,12 @@ class NoteForm(forms.ModelForm):
         """`key` is the author's notes key, when their vault is unlocked."""
         super().__init__(*args, **kwargs)
         self.key = key
+        self.fields["content"].widget.attrs["maxlength"] = (
+            config.NOTE_CONTENT_MAX_LENGTH
+        )
+
+    def clean_content(self):
+        return check_content_length(self.cleaned_data["content"])
 
     def clean_title(self):
         """The title must be new among the notes the author can see. Private

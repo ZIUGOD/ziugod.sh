@@ -26,6 +26,7 @@
         <script src="{% static 'core/js/memory.js' %}" defer></script>
         <script src="{% static 'core/js/palette.js' %}" defer></script>
         <script src="{% static 'core/js/drafts.js' %}" defer></script>
+        <script src="{% static 'core/js/limit.js' %}" defer></script>
         {% if effects %}
             <link rel="stylesheet" href="{% static 'core/css/effects.css' %}" />
             {{ effects.settings|json_script:"fx-settings" }}

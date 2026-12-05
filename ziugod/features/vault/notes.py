@@ -12,7 +12,7 @@ from django.contrib.contenttypes.models import ContentType
 from django.db import OperationalError, connection, transaction
 from django.views.decorators.debug import sensitive_variables
 
-from features.notes.models import Note, Tag
+from features.notes.models import Note, Tag, tag_names
 
 from . import crypto
 
@@ -91,6 +91,27 @@ def title_in_use(title: str, author, key: bytes, exclude_pk=None) -> bool:
         if open_note(note, key, content=False) and note.title == title:
             return True
     return False
+
+
+@sensitive_variables()
+def sealed_tags(user, key: bytes | None) -> dict[int, list[str]]:
+    """The tags of each encrypted note of `user`, by note id. They are read from
+    the opened text every time and never stored: without the key there are none.
+    """
+    if key is None:
+        return {}
+    sealed = Note.objects.filter(author=user, content_cipher__isnull=False).only(
+        "content_cipher", "author"
+    )
+    found = {}
+    for note in sealed.iterator():
+        try:
+            content = _decrypted(note, key, "content")
+        except crypto.Unreadable:
+            continue
+        if "#" in content:  # parsing is the costly part
+            found[note.pk] = tag_names(content)
+    return found
 
 
 def readable_in_database(user):
