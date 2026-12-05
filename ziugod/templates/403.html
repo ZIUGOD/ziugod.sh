@@ -1,17 +1,15 @@
 {% extends "base.html" %}
 {% block title %}— 403{% endblock %}
 {% block main %}
-    <section class="container my-0 font-monospace" aria-labelledby="error-title">
-        <div class="border border-danger rounded-4 bg-black shadow">
-            <div class="d-flex align-items-center gap-2 px-3 py-2 border-bottom border-danger">
-                <span class="text-danger no-select" aria-hidden="true">●</span>
-                <span class="text-warning no-select" aria-hidden="true">●</span>
-                <span class="text-success no-select" aria-hidden="true">●</span>
-                <span class="ms-2 small text-secondary">error://permission-denied</span>
+    <section class="container font-monospace" aria-labelledby="error-title">
+        <div class="term-window term-window-danger">
+            <div class="term-bar">
+                {% include "components/window_dots.html" %}
+                <span class="term-bar-label">error://permission-denied</span>
             </div>
-            <div class="p-4 p-md-5">
-                <h1 id="error-title" class="h5 mb-4 text-light">
-                    <span class="text-success">{% firstof user.username "guest" %}@{{ site.hostname }}</span><span class="text-secondary">:</span><span class="text-primary">~</span><span class="text-secondary">$</span>
+            <div class="term-body">
+                <h1 id="error-title" class="term-title text-break">
+                    {% include "components/prompt.html" with who=user.username path="~" %}
                     sudo {{ request.path }}
                 </h1>
                 <p class="mb-1 text-danger" role="alert">Permission denied [403]</p>

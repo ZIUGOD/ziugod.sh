@@ -1,105 +1,26 @@
-/* Main terminal */
-
-article[aria-labelledby="note-title"]>div {
-    position: relative;
-    overflow: hidden;
-    border-color: rgba(var(--terminal-green-rgb), 0.62) !important;
-    background:
-        radial-gradient(circle at top right,
-            rgba(var(--terminal-purple-rgb), 0.085),
-            transparent 26rem),
-        radial-gradient(circle at bottom left,
-            rgba(var(--terminal-green-rgb), 0.045),
-            transparent 30rem),
-        var(--terminal-surface) !important;
-    box-shadow:
-        0 0 0 0.0625rem rgba(var(--terminal-green-rgb), 0.045),
-        0 1rem 3rem rgba(var(--terminal-black-rgb), 0.68),
-        0 0 2rem rgba(var(--terminal-purple-rgb), 0.055) !important;
-}
-
-article[aria-labelledby="note-title"]>div::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: 0;
-    pointer-events: none;
-    opacity: 0.15;
-    background-image: repeating-linear-gradient(to bottom,
-            transparent 0,
-            transparent 0.1875rem,
-            rgba(var(--terminal-white-rgb), 0.018) 0.25rem);
-}
-
-article[aria-labelledby="note-title"]>div>* {
-    position: relative;
-    z-index: 1;
-}
-
-/* Terminal bar */
-
-article[aria-labelledby="note-title"]>div>header:first-child {
-    min-height: 2.65rem;
-    border-bottom-color: rgba(var(--terminal-green-rgb), 0.5) !important;
-    background:
-        linear-gradient(90deg,
-            rgba(var(--terminal-green-rgb), 0.035),
-            rgba(var(--terminal-purple-rgb), 0.055));
-}
-
-article[aria-labelledby="note-title"]>div>header:first-child>span[aria-hidden="true"] {
-    font-size: 0.7rem;
-    text-shadow: 0 0 0.45rem currentColor;
-}
-
-/* Command prompt */
-
-article[aria-labelledby="note-title"] .p-5>.my-3 {
-    padding-bottom: 1rem;
-    border-bottom: 0.0625rem dashed rgba(var(--terminal-green-rgb), 0.16);
-    letter-spacing: 0.01em;
-}
-
-article[aria-labelledby="note-title"] .p-5>.my-3 .text-success {
-    text-shadow: 0 0 0.7rem rgba(var(--terminal-green-rgb), 0.2);
-}
-
-article[aria-labelledby="note-title"] .p-5>.my-3 .text-primary {
-    color: var(--terminal-purple-soft) !important;
-    text-shadow: 0 0 0.7rem rgba(var(--terminal-purple-rgb), 0.22);
-}
-
-article[aria-labelledby="note-title"] .p-5>.my-3::after {
-    content: "_";
-    display: inline-block;
-    margin-left: 0.35rem;
-    color: var(--terminal-green);
-    font-weight: 700;
-    text-shadow: 0 0 0.55rem rgba(var(--terminal-green-rgb), 0.55);
-    animation: read-note-cursor 1.1s steps(1, end) infinite;
-}
-
-/* Note header */
+/* Note page. The window, prompt and cursor come from core/css/terminal.css. */
 
 #note-title {
-    position: relative;
+    color: var(--terminal-text);
     line-height: 1.25;
     letter-spacing: -0.015em;
+    overflow-wrap: anywhere;
 }
 
-#note-title .text-success {
-    display: inline-block;
+.note-hash {
     margin-right: 0.2rem;
-    color: var(--terminal-purple-soft) !important;
+    color: var(--terminal-purple-soft);
     text-shadow: 0 0 0.8rem rgba(var(--terminal-purple-rgb), 0.3);
 }
 
-article[aria-labelledby="note-title"] header.mb-4 {
+.note-header {
     position: relative;
-    border-bottom-color: rgba(var(--terminal-green-rgb), 0.15) !important;
+    margin-bottom: 1.75rem;
+    padding-bottom: 1rem;
+    border-bottom: 0.0625rem solid rgba(var(--terminal-green-rgb), 0.15);
 }
 
-article[aria-labelledby="note-title"] header.mb-4::after {
+.note-header::after {
     content: "";
     position: absolute;
     left: 0;
@@ -112,126 +33,46 @@ article[aria-labelledby="note-title"] header.mb-4::after {
             transparent);
 }
 
-/* Note content */
-
-article[aria-labelledby="note-title"] .lh-lg {
-    position: relative;
-    color: var(--terminal-text) !important;
-    max-width: 72ch;
-    font-size: 1rem;
-    line-height: 1.85 !important;
-    letter-spacing: 0.005em;
+.note-byline {
+    color: var(--terminal-cyan);
+    text-decoration: none;
 }
 
-article[aria-labelledby="note-title"] .lh-lg::selection {
+.note-byline:hover {
+    color: var(--terminal-purple-soft);
+    text-decoration: underline;
+}
+
+/* Same size and width as the editor, so a note looks the same once saved. */
+.note-content {
+    margin-bottom: 2.5rem;
+    color: var(--terminal-text);
+    font-size: var(--md-font-size);
+    line-height: var(--md-line-height);
+}
+
+.note-content::selection,
+.note-content ::selection {
     color: var(--terminal-on-accent);
     background-color: var(--terminal-purple-soft);
 }
 
-/* Stats */
-
-article[aria-labelledby="note-title"] ul.small {
+.note-stats {
     display: flex;
     flex-wrap: wrap;
     gap: 0.5rem 1.25rem;
-    margin-bottom: 1.5rem;
+    margin-bottom: 1.25rem;
     padding: 0.75rem 0;
-    border-top: 0.0625rem dashed rgba(var(--terminal-green-rgb), 0.1);
-    border-bottom: 0.0625rem dashed rgba(var(--terminal-green-rgb), 0.1);
+    border-top: 0.0625rem dashed rgba(var(--terminal-green-rgb), 0.12);
 }
 
-article[aria-labelledby="note-title"] ul.small li {
-    position: relative;
-    padding-left: 1rem;
-}
-
-article[aria-labelledby="note-title"] ul.small li::before {
-    content: ">";
-    position: absolute;
-    left: 0;
+.note-stats li::before {
+    content: "> ";
     color: var(--terminal-green);
-    opacity: 0.75;
 }
-
-/* Bottom action bar */
-
-article[aria-labelledby="note-title"] .border-top {
-    border-top-color: rgba(var(--terminal-green-rgb), 0.18) !important;
-}
-
-article[aria-labelledby="note-title"] .btn {
-    font-family: inherit;
-    border-radius: 0.45rem;
-    letter-spacing: 0.025em;
-    transition:
-        color 140ms ease,
-        background-color 140ms ease,
-        border-color 140ms ease,
-        box-shadow 140ms ease;
-}
-
-/* Cursor */
-
-@keyframes read-note-cursor {
-
-    0%,
-    48% {
-        opacity: 1;
-    }
-
-    49%,
-    100% {
-        opacity: 0;
-    }
-}
-
-/* Mobile */
 
 @media (max-width: 47.99875em) {
-    article[aria-labelledby="note-title"]>div>.p-5 {
-        padding: 1rem !important;
-    }
-
-    article[aria-labelledby="note-title"] .p-5>.my-3 {
-        font-size: 0.88rem;
-        line-height: 1.6;
-        overflow-wrap: anywhere;
-    }
-
     #note-title {
         font-size: 1.45rem;
-    }
-
-    article[aria-labelledby="note-title"] .lh-lg {
-        font-size: 0.95rem;
-        line-height: 1.7 !important;
-    }
-
-    article[aria-labelledby="note-title"] ul.small {
-        flex-direction: column;
-        gap: 0.35rem;
-    }
-
-    article[aria-labelledby="note-title"] .border-top {
-        align-items: stretch !important;
-    }
-
-    article[aria-labelledby="note-title"] nav {
-        width: 100%;
-    }
-
-    article[aria-labelledby="note-title"] .btn {
-        flex: 1;
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    article[aria-labelledby="note-title"] .p-5>.my-3::after {
-        animation: none;
-        opacity: 1;
-    }
-
-    article[aria-labelledby="note-title"] .btn {
-        transition: none;
     }
 }

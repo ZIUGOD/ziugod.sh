@@ -1,47 +1,43 @@
 {% extends "base.html" %}
-{% load static %}
-{% block title %}~/notes/{{ note.pk }}/edit{% endblock %}
+{% load static markdown_extras %}
+{% block title %}~/notes/{{ note.pk }}/edit · {{ note.title|markdown_plain }}{% endblock %}
 {% block head %}
-    <link rel="stylesheet" href="{% static 'notes/css/update_note.css' %}" />
     <link rel="stylesheet" href="{% static 'core/css/editor.css' %}" />
+    <link rel="stylesheet" href="{% static 'vendor/temml/temml.css' %}" />
 {% endblock %}
 {% block scripts %}
     {{ block.super }}
     <script src="{% static 'core/js/editor.js' %}" defer></script>
 {% endblock %}
 {% block main %}
-    <section class="container my-0 font-monospace"
-             aria-labelledby="update-note-title">
-        <div class="border border-warning rounded-4 bg-black shadow mb-5">
-            <div class="d-flex align-items-center gap-2 px-3 py-2 border-bottom border-warning">
-                <span class="text-danger no-select" aria-hidden="true">●</span>
-                <span class="text-warning no-select" aria-hidden="true">●</span>
-                <span class="text-success no-select" aria-hidden="true">●</span>
-                <span class="ms-2 small text-secondary">{{ user }}@{{ site.hostname }}: ~/notes</span>
+    <section class="container font-monospace" aria-labelledby="update-note-title">
+        <div class="term-window term-window-warning">
+            <div class="term-bar">
+                {% include "components/window_dots.html" %}
+                <span class="term-bar-label">{{ user }}@{{ site.hostname }}: ~/notes</span>
             </div>
-            <div class="p-5">
-                <h1 id="update-note-title" class="h5 mb-5 text-light">
-                    <span class="text-success">{{ user }}@{{ site.hostname }}</span><span class="text-secondary">:</span><span class="text-primary">~/notes</span><span class="text-secondary">$</span>
+            <div class="term-body">
+                <h1 id="update-note-title" class="term-title term-title-cursor">
+                    {% include "components/prompt.html" with who=user.username path="~/notes" %}
                     nano note_{{ note.pk }}.txt
                 </h1>
-                <form method="post">
+                <form method="post" class="term-form">
                     {% csrf_token %}
-                    <div class="my-5">
-                        <label for="{{ form.title.id_for_label }}" class="form-label text-secondary">title=</label>
+                    <div class="term-field">
+                        <label for="{{ form.title.id_for_label }}" class="form-label">title=</label>
                         {{ form.title }}
                         {{ form.title.errors }}
                     </div>
-                    <div class="my-5">
-                        <label for="{{ form.content.id_for_label }}"
-                               class="form-label text-secondary">content=</label>
+                    <div class="term-field">
+                        <label for="{{ form.content.id_for_label }}" class="form-label">content=</label>
                         {{ form.content }}
                         {{ form.content.errors }}
                     </div>
                     {{ form.non_field_errors }}
-                    <div class="d-flex flex-wrap gap-2">
-                        <button type="submit" class="btn btn-sm btn-outline-warning rounded-3">[~] update_note</button>
+                    <div class="term-actions">
+                        <button type="submit" class="btn btn-sm btn-outline-warning">[~] update_note</button>
                         <a href="{% url 'read_note' note.pk %}"
-                           class="btn btn-sm btn-outline-secondary rounded-3">[&lt;] cancel</a>
+                           class="btn btn-sm btn-outline-secondary">[&lt;] cancel</a>
                     </div>
                 </form>
             </div>

@@ -6,7 +6,7 @@ from django.contrib.auth import get_user_model
 from django.test import SimpleTestCase, TestCase
 from django.urls import reverse
 
-from core.rendering import render_markdown
+from core.markdown import render_markdown
 
 from ..models import Note
 
@@ -17,15 +17,15 @@ class HeadingDemotionTests(SimpleTestCase):
     def test_levels_shift_down_and_keep_original_in_class(self):
         html = render_markdown("# One\n\n## Two")
 
-        self.assertIn('<h2 class="md-h1">One</h2>', html)
-        self.assertIn('<h3 class="md-h2">Two</h3>', html)
+        self.assertIn('<h2 class="md-h1" id="md-one">One</h2>', html)
+        self.assertIn('<h3 class="md-h2" id="md-two">Two</h3>', html)
         self.assertNotIn("<h1", html)
 
     def test_level_is_capped_at_h6(self):
         html = render_markdown("##### Five\n\n###### Six")
 
-        self.assertIn('<h6 class="md-h5">Five</h6>', html)
-        self.assertIn('<h6 class="md-h6">Six</h6>', html)
+        self.assertIn('<h6 class="md-h5" id="md-five">Five</h6>', html)
+        self.assertIn('<h6 class="md-h6" id="md-six">Six</h6>', html)
         self.assertNotIn("<h7", html)
 
 
@@ -63,7 +63,7 @@ class NotePagesTests(TestCase):
             reverse("index"),
             reverse("read_note", args=[self.note.pk]),
             reverse("profile", args=[self.user.username]),
-            reverse("edit_status"),
+            reverse("delete_note", args=[self.note.pk]),
         ):
             with self.subTest(url=url):
                 response = self.client.get(url)
@@ -71,12 +71,20 @@ class NotePagesTests(TestCase):
                 self.assertNotContains(response, "core/js/editor.js")
                 self.assertNotContains(response, "data-md-editor")
 
-    def test_editor_does_not_replace_the_status_field(self):
+    def test_titles_and_status_use_the_single_line_editor(self):
         self.client.force_login(self.user)
 
-        response = self.client.get(reverse("edit_status"))
+        for url in (
+            reverse("create_note"),
+            reverse("update_note", args=[self.note.pk]),
+            reverse("edit_status"),
+        ):
+            with self.subTest(url=url):
+                response = self.client.get(url)
 
-        self.assertNotContains(response, "data-md-editor")
+                self.assertContains(response, "core/js/editor.js")
+                self.assertContains(response, "core/css/editor.css")
+                self.assertContains(response, 'data-md-editor="inline"', count=1)
 
 
 class StaticAssetsTests(SimpleTestCase):
@@ -90,7 +98,8 @@ class StaticAssetsTests(SimpleTestCase):
         css = re.sub(r"/\*.*?\*/", "", path.read_text(), flags=re.S)
         found = []
         for block in re.findall(r"([^{}]+)\{", css):
-            for selector in block.split(","):
+            # Commas inside :is(...) do not separate selectors.
+            for selector in re.split(r",(?![^()]*\))", block):
                 selector = selector.strip()
                 if selector and not selector.startswith("@"):
                     found.append((selector, prefix))

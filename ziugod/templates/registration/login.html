@@ -5,32 +5,26 @@
     <link rel="stylesheet" href="{% static 'registration/css/login.css' %}" />
 {% endblock %}
 {% block main %}
-    <section class="container my-0 font-monospace" aria-labelledby="login-title">
-        <div class="login-terminal border border-success rounded-4 bg-black shadow">
-            <div class="login-terminal-bar d-flex align-items-center gap-2 px-3 py-2 border-bottom border-success">
-                <span class="text-danger no-select" aria-hidden="true">●</span>
-                <span class="text-warning no-select" aria-hidden="true">●</span>
-                <span class="text-success no-select" aria-hidden="true">●</span>
-                <span class="ms-2 small text-secondary">auth://{{ site.hostname }} — secure session</span>
+    <section class="container font-monospace" aria-labelledby="login-title">
+        <div class="term-window login-window">
+            <div class="term-bar">
+                {% include "components/window_dots.html" %}
+                <span class="term-bar-label">auth://{{ site.hostname }} — secure session</span>
             </div>
-            <div class="p-4 p-md-5">
-                <header class="mb-5">
-                    <h1 id="login-title" class="h5 mb-2 text-light">
-                        <span class="text-success">guest@{{ site.hostname }}</span><span class="text-secondary">:</span><span class="login-path">~</span><span class="text-secondary">$</span>
-                        authenticate --interactive
-                    </h1>
-                </header>
+            <div class="term-body">
+                <h1 id="login-title" class="term-title">
+                    {% include "components/prompt.html" with who="guest" path="~" %}
+                    authenticate --interactive
+                </h1>
                 {% if form.errors %}
                     <div class="login-error mb-4" role="alert" aria-live="polite">
                         <div class="text-danger fw-bold">[AUTH_FAILED]</div>
                         <div class="small text-secondary mt-1">Invalid username or password. Access denied.</div>
                     </div>
                 {% endif %}
-                <form method="post" action="{% url 'login' %}" class="login-form container">
+                <form method="post" action="{% url 'login' %}">
                     {% csrf_token %}
-                    {% if next %}
-                        <input type="hidden" name="next" value="{{ next }}" />
-                    {% endif %}
+                    {% if next %}<input type="hidden" name="next" value="{{ next }}" />{% endif %}
                     <div class="login-field mb-4">
                         <label for="{{ form.username.id_for_label }}"
                                class="form-label text-secondary">username=</label>
@@ -53,20 +47,17 @@
                                autocomplete="current-password"
                                required />
                     </div>
-                    <div class="login-status small text-secondary mb-4">
+                    <div class="small text-secondary mb-4">
                         <span class="text-success" aria-hidden="true">●</span>
                         authentication.service:
                         <span class="text-success">ready</span>
                     </div>
-                    <div class="d-flex flex-column flex-sm-row align-items-stretch align-items-sm-center gap-2">
+                    <div class="term-actions">
                         <button type="submit" class="btn btn-sm btn-outline-success">[&gt;] authenticate</button>
                         <a href="{% url 'index' %}" class="btn btn-sm btn-outline-secondary">[&lt;] cancel</a>
                     </div>
                 </form>
-                <div class="login-footer mt-5 pt-3 border-top border-secondary">
-                    <span class="small text-secondary">No account?</span>
-                    <span class="small text-secondary">create_account command unavailable</span>
-                </div>
+                <div class="mt-4 pt-3 term-divider small text-secondary">No account? create_account command unavailable</div>
             </div>
         </div>
     </section>

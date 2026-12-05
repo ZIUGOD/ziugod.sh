@@ -5,16 +5,34 @@
   "description": "Obsidian-style live Markdown editor (CodeMirror 6), bundled into ziugod/static/core/js/editor.js",
   "type": "module",
   "scripts": {
-    "test": "node --test test/",
-    "build": "esbuild src/editor.js --bundle --minify --format=iife --target=es2019 --outfile=../ziugod/static/core/js/editor.js"
+    "test": "node --test \"test/**/*.test.mjs\"",
+    "build": "npm run build:editor && npm run build:math && npm run build:math-styles",
+    "build:editor": "esbuild src/editor.js --bundle --minify --format=iife --target=es2019 --outfile=../ziugod/static/core/js/editor.js",
+    "build:math": "esbuild src/math-page.js --bundle --minify --format=iife --target=es2019 --outfile=../ziugod/static/core/js/math.js",
+    "build:math-styles": "node scripts/copy-math-styles.mjs"
   },
   "dependencies": {
+    "@codemirror/autocomplete": "6.20.4",
     "@codemirror/commands": "6.11.2",
+    "@codemirror/lang-css": "6.3.1",
+    "@codemirror/lang-html": "6.4.12",
+    "@codemirror/lang-javascript": "6.2.5",
+    "@codemirror/lang-json": "6.0.2",
     "@codemirror/lang-markdown": "6.5.3",
+    "@codemirror/lang-python": "6.2.1",
+    "@codemirror/lang-sql": "6.10.0",
     "@codemirror/language": "6.13.1",
+    "@codemirror/legacy-modes": "6.5.5",
     "@codemirror/state": "6.7.6",
     "@codemirror/view": "6.44.2",
     "@lezer/highlight": "1.2.5",
+    "@lezer/markdown": "1.8.3",
+    "temml": "0.14.0"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "devDependencies": {
     "esbuild": "0.28.2"
   }
 }

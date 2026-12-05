@@ -8,7 +8,7 @@ from django.urls import reverse
 from django.utils.html import escape
 
 from core import config
-from core.rendering import render_markdown
+from core.markdown import render_markdown
 
 from ..models import Note
 
@@ -18,7 +18,7 @@ class RendererTests(SimpleTestCase):
         html = render_markdown("# Title\n\n**bold** and ~~gone~~\n\n- a\n- b")
 
         # Headings are demoted one level (the page already has an <h1>).
-        self.assertIn('<h2 class="md-h1">Title</h2>', html)
+        self.assertIn('<h2 class="md-h1" id="md-title">Title</h2>', html)
         self.assertIn("<strong>bold</strong>", html)
         self.assertIn("<s>gone</s>", html)
         self.assertIn("<li>a</li>", html)
@@ -63,10 +63,14 @@ class RendererTests(SimpleTestCase):
                 self.assertNotIn("<a ", html)
                 self.assertNotIn("href=", html)
 
-    def test_images_are_disabled(self):
-        html = render_markdown("![alt](http://tracker.example/pixel.png)")
+    def test_images_load_only_from_the_web_and_without_referrer(self):
+        html = render_markdown("![alt](https://example.com/a.png)")
 
-        self.assertNotIn("<img", html)
+        self.assertIn('<img class="md-image" src="https://example.com/a.png"', html)
+        self.assertIn('referrerpolicy="no-referrer"', html)
+        for source in ("/accounts/logout/", "data:image/png;base64,AA", "a.png"):
+            with self.subTest(source=source):
+                self.assertNotIn("<img", render_markdown(f"![alt]({source})"))
 
     def test_safe_links_get_rel(self):
         html = render_markdown("[ok](https://example.com)")
@@ -94,7 +98,9 @@ class ReadNoteMarkdownTests(TestCase):
 
         response = self.get(note)
 
-        self.assertContains(response, '<h2 class="md-h1">Heading</h2>', html=True)
+        self.assertContains(
+            response, '<h2 class="md-h1" id="md-heading">Heading</h2>', html=True
+        )
         self.assertContains(response, "<strong>strong</strong>", html=True)
 
     def test_script_in_content_is_never_rendered(self):

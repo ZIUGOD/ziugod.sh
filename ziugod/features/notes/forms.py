@@ -10,20 +10,23 @@ class NoteForm(forms.ModelForm):
         model = Note
         fields = ["title", "content"]
         widgets = {
+            # "data-md-editor" fields are upgraded to the live Markdown editor by
+            # static/core/js/editor.js; "inline" means a single formatted line.
             "title": forms.TextInput(
                 attrs={
-                    "class": "form-control bg-black border-secondary text-light font-monospace rounded-3",
+                    "class": "form-control",
                     "autocomplete": "off",
                     "autofocus": True,
+                    "data-md-editor": "inline",
                     "placeholder": "Title",
                 }
             ),
             "content": forms.Textarea(
                 attrs={
-                    "class": "form-control bg-black border-secondary text-light font-monospace rounded-3",
+                    "class": "form-control",
                     "rows": config.NOTE_EDITOR_ROWS,
-                    # Upgraded to the live Markdown editor by static/core/js/editor.js.
                     "data-md-editor": True,
+                    "data-md-images": "true" if config.MARKDOWN_IMAGES else "false",
                     "placeholder": "Content",
                 }
             ),
@@ -39,9 +42,10 @@ class StatusForm(forms.Form):
         max_length=STATUS_MAX_LENGTH,
         widget=forms.TextInput(
             attrs={
-                "class": "form-control bg-black border-secondary text-light font-monospace rounded-3",
+                "class": "form-control",
                 "autocomplete": "off",
                 "autofocus": True,
+                "data-md-editor": "inline",
                 "placeholder": "What are you up to? (leave empty to remove)",
             }
         ),

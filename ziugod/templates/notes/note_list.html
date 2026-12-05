@@ -1,3 +1,4 @@
+{% load markdown_extras %}
 <ol class="notes-list list-unstyled mb-0" aria-label="Notes archive">
     {% for note in notes %}
         <li class="note-entry">
@@ -7,7 +8,7 @@
                     <span class="note-prompt" aria-hidden="true">#</span>
                     <a href="{% url 'read_note' note.pk %}"
                        class="note-link text-decoration-none">
-                        <span class="note-title">{{ note.title }}</span>
+                        <span class="note-title md-inline">{{ note.title|markdown_inline }}</span>
                     </a>
                     {% if note.was_published_recently %}<span class="note-new no-select">NEW</span>{% endif %}
                 </div>
@@ -31,7 +32,7 @@
     {% endfor %}
 </ol>
 {% if page_obj.has_other_pages %}
-    <nav class="notes-pagination d-flex flex-wrap justify-content-center align-items-center gap-2 mt-4 pt-3 border-top border-secondary"
+    <nav class="notes-pagination d-flex flex-wrap justify-content-center align-items-center gap-2 mt-4 pt-3 term-divider"
          aria-label="Notes pagination">
         {% if page_obj.has_previous %}
             <a class="btn btn-sm btn-outline-secondary"

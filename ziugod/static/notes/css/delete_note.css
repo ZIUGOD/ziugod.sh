@@ -1,98 +1,11 @@
-/* Main terminal */
-
-section[aria-labelledby="delete-note-title"]>div {
-    position: relative;
-    overflow: hidden;
-    border-color: rgba(var(--terminal-red-rgb), 0.72) !important;
-    background:
-        radial-gradient(circle at top right,
-            rgba(var(--terminal-red-rgb), 0.09),
-            transparent 24rem),
-        radial-gradient(circle at bottom left,
-            rgba(var(--terminal-purple-rgb), 0.06),
-            transparent 28rem),
-        var(--terminal-surface) !important;
-    box-shadow:
-        0 0 0 0.0625rem rgba(var(--terminal-red-rgb), 0.05),
-        0 1rem 3rem rgba(var(--terminal-black-rgb), 0.68),
-        0 0 2rem rgba(var(--terminal-red-rgb), 0.06) !important;
-}
-
-section[aria-labelledby="delete-note-title"]>div::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: 0;
-    pointer-events: none;
-    opacity: 0.16;
-    background-image: repeating-linear-gradient(to bottom,
-            transparent 0,
-            transparent 0.1875rem,
-            rgba(var(--terminal-white-rgb), 0.018) 0.25rem);
-}
-
-section[aria-labelledby="delete-note-title"]>div>* {
-    position: relative;
-    z-index: 1;
-}
-
-/* Terminal bar */
-
-section[aria-labelledby="delete-note-title"]>div>div:first-child {
-    min-height: 2.65rem;
-    border-bottom-color: rgba(var(--terminal-red-rgb), 0.55) !important;
-    background:
-        linear-gradient(90deg,
-            rgba(var(--terminal-red-rgb), 0.05),
-            rgba(var(--terminal-purple-rgb), 0.045));
-}
-
-section[aria-labelledby="delete-note-title"]>div>div:first-child>span[aria-hidden="true"] {
-    font-size: 0.7rem;
-    text-shadow: 0 0 0.45rem currentColor;
-}
-
-/* Command */
-
-#delete-note-title {
-    padding-bottom: 1rem;
-    border-bottom: 0.0625rem dashed rgba(var(--terminal-red-rgb), 0.2);
-    letter-spacing: 0.01em;
-}
-
-#delete-note-title .text-success {
-    text-shadow: 0 0 0.7rem rgba(var(--terminal-green-rgb), 0.2);
-}
-
-#delete-note-title .text-primary {
-    color: var(--terminal-purple-soft) !important;
-    text-shadow: 0 0 0.7rem rgba(var(--terminal-purple-rgb), 0.22);
-}
-
-#delete-note-title::after {
-    content: "_";
-    display: inline-block;
-    margin-left: 0.35rem;
-    color: var(--terminal-red);
-    font-weight: 700;
-    text-shadow: 0 0 0.6rem rgba(var(--terminal-red-rgb), 0.6);
-    animation: delete-terminal-cursor 0.9s steps(1, end) infinite;
-}
-
-/* rm prompt */
-
-section[aria-labelledby="delete-note-title"] .text-danger {
-    text-shadow: 0 0 0.65rem rgba(var(--terminal-red-rgb), 0.18);
-}
-
-/* Target summary */
+/* Delete confirmation. The window comes from core/css/terminal.css. */
 
 #delete-note-summary {
     position: relative;
-    padding: 1.1rem 1rem 1rem !important;
-    border-color: rgba(var(--terminal-red-rgb), 0.55) !important;
-    background:
-        linear-gradient(90deg,
+    padding: 1.1rem 1rem 1rem;
+    border: 0.0625rem solid rgba(var(--terminal-red-rgb), 0.55);
+    border-radius: 0.5rem;
+    background: linear-gradient(90deg,
             rgba(var(--terminal-red-rgb), 0.06),
             rgba(var(--terminal-purple-rgb), 0.025),
             transparent);
@@ -111,21 +24,24 @@ section[aria-labelledby="delete-note-title"] .text-danger {
     letter-spacing: 0.12em;
 }
 
-#delete-note-summary .text-secondary {
+.delete-label {
+    margin-bottom: 0.35rem;
+    color: var(--terminal-muted);
     font-size: 0.82rem;
     letter-spacing: 0.045em;
 }
 
-#delete-note-summary .text-light {
-    line-height: 1.55;
+.delete-title {
+    margin-bottom: 0.75rem;
+    color: var(--terminal-text);
+    font-weight: 700;
 }
 
-#delete-note-summary .text-light+.text-light {
-    margin-top: 0.5rem;
-    color: var(--terminal-muted) !important;
+.delete-preview {
+    color: var(--terminal-muted);
+    font-size: 0.9rem;
+    line-height: 1.6;
 }
-
-/* Warning */
 
 #delete-warning {
     display: inline-block;
@@ -134,93 +50,5 @@ section[aria-labelledby="delete-note-title"] .text-danger {
     border-radius: 0.4rem;
     background: rgba(var(--terminal-amber-rgb), 0.035);
     font-size: 0.85rem;
-    letter-spacing: 0.02em;
     text-shadow: 0 0 0.6rem rgba(var(--terminal-amber-rgb), 0.18);
-}
-
-/* Actions */
-
-section[aria-labelledby="delete-note-title"] .btn {
-    font-family: inherit;
-    border-radius: 0.45rem;
-    letter-spacing: 0.025em;
-    transition:
-        color 140ms ease,
-        background-color 140ms ease,
-        border-color 140ms ease,
-        box-shadow 140ms ease;
-}
-
-#confirm-delete {
-    position: relative;
-}
-
-/* Subtle danger glow */
-
-section[aria-labelledby="delete-note-title"] form::before {
-    content: "";
-    position: absolute;
-    left: 0;
-    bottom: -1.5rem;
-    width: 8rem;
-    height: 0.0625rem;
-    background: linear-gradient(90deg,
-            rgba(var(--terminal-red-rgb), 0.5),
-            transparent);
-}
-
-section[aria-labelledby="delete-note-title"] form {
-    position: relative;
-}
-
-/* Cursor */
-
-@keyframes delete-terminal-cursor {
-
-    0%,
-    48% {
-        opacity: 1;
-    }
-
-    49%,
-    100% {
-        opacity: 0;
-    }
-}
-
-/* Mobile */
-
-@media (max-width: 47.99875em) {
-    section[aria-labelledby="delete-note-title"]>div>.p-5 {
-        padding: 1rem !important;
-    }
-
-    #delete-note-title {
-        font-size: 0.9rem;
-        line-height: 1.6;
-        overflow-wrap: anywhere;
-    }
-
-    #delete-note-summary {
-        padding: 1rem 0.85rem 0.85rem !important;
-    }
-
-    section[aria-labelledby="delete-note-title"] form {
-        width: 100%;
-    }
-
-    section[aria-labelledby="delete-note-title"] .btn {
-        flex: 1;
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    #delete-note-title::after {
-        animation: none;
-        opacity: 1;
-    }
-
-    section[aria-labelledby="delete-note-title"] .btn {
-        transition: none;
-    }
 }

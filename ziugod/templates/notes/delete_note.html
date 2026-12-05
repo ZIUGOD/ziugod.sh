@@ -3,34 +3,28 @@
 {% block title %}— ~/note/{{ note.pk }}/delete{% endblock %}
 {% block head %}
     <link rel="stylesheet" href="{% static 'notes/css/delete_note.css' %}" />
-    <link rel="stylesheet" href="{% static 'core/css/markdown.css' %}" />
 {% endblock %}
 {% block main %}
-    <section class="container mt-0 mb-5 font-monospace"
-             aria-labelledby="delete-note-title">
-        <div class="border border-danger rounded-4 bg-black shadow">
-            <div class="d-flex align-items-center gap-2 px-3 py-2 border-bottom border-danger">
-                <span class="text-danger no-select" aria-hidden="true">●</span>
-                <span class="text-warning no-select" aria-hidden="true">●</span>
-                <span class="text-success no-select" aria-hidden="true">●</span>
-                <span class="ms-2 small text-secondary">{{ user }}@{{ site.hostname }}: ~/notes</span>
+    <section class="container font-monospace" aria-labelledby="delete-note-title">
+        <div class="term-window term-window-danger">
+            <div class="term-bar">
+                {% include "components/window_dots.html" %}
+                <span class="term-bar-label">{{ user }}@{{ site.hostname }}: ~/notes</span>
             </div>
-            <div class="p-5">
-                <h1 id="delete-note-title" class="h5 mb-4 text-light">
-                    <span class="text-success">{{ user }}@{{ site.hostname }}</span><span class="text-secondary">:</span><span class="text-primary">~/notes</span><span class="text-secondary">$</span>
+            <div class="term-body">
+                <h1 id="delete-note-title" class="term-title term-title-cursor">
+                    {% include "components/prompt.html" with who=user.username path="~/notes" %}
                     rm note_{{ note.pk }}.txt
                 </h1>
                 <p class="mb-2 text-danger" aria-live="polite">rm: remove regular file 'note_{{ note.pk }}.txt'?</p>
-                <div id="delete-note-summary"
-                     class="mb-4 border border-danger rounded-3 text-break"
-                     aria-live="polite">
-                    <p class="mb-2 text-secondary">target.title=</p>
-                    <p class="mb-0 text-light">{{ note.title }}</p>
-                    <div class="md text-light">{{ note.note_summary|markdown }}</div>
+                <div id="delete-note-summary" class="mb-4 text-break" aria-live="polite">
+                    <p class="delete-label">target.title=</p>
+                    <p class="delete-title md-inline">{{ note.title|markdown_inline }}</p>
+                    <div class="md delete-preview">{{ note.content|markdown_excerpt }}</div>
                 </div>
                 <p id="delete-warning" class="mb-4 text-warning" role="alert">warning: this action cannot be undone.</p>
                 <form method="post"
-                      class="d-flex flex-wrap gap-2"
+                      class="term-actions"
                       aria-labelledby="delete-note-title"
                       aria-describedby="delete-warning delete-note-summary">
                     {% csrf_token %}

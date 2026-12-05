@@ -1,5 +1,6 @@
-/* Rendered Markdown (.md). Colors come from the tokens in base.css only.
-   Every rule starts with .md, so nothing outside a note's content is affected. */
+/* Rendered Markdown: .md is a note's content, .md-inline a title or status.
+   Colors come from the tokens in base.css only. Every rule starts with .md, so
+   nothing outside rendered Markdown is affected. */
 
 .md> :first-child {
     margin-top: 0;
@@ -20,7 +21,7 @@
 
 /* Headings. The renderer demotes levels by one (the page already has an <h1>)
    and keeps the author's original level in a class: .md-h1 ... .md-h6.
-   The "#" prompt and the size follow that class, not the tag. */
+   The size follows that class, not the tag, and matches the editor. */
 
 .md h2,
 .md h3,
@@ -46,44 +47,17 @@
     font-size: 1.15rem;
 }
 
-.md .md-h4,
-.md .md-h5,
+.md .md-h4 {
+    font-size: 1.05rem;
+}
+
+.md .md-h5 {
+    font-size: 0.95rem;
+}
+
 .md .md-h6 {
-    font-size: 1rem;
-}
-
-.md .md-h1::before {
-    content: "# ";
-}
-
-.md .md-h2::before {
-    content: "## ";
-}
-
-.md .md-h3::before {
-    content: "### ";
-}
-
-.md .md-h4::before {
-    content: "#### ";
-}
-
-.md .md-h5::before {
-    content: "##### ";
-}
-
-.md .md-h6::before {
-    content: "###### ";
-}
-
-.md .md-h1::before,
-.md .md-h2::before,
-.md .md-h3::before,
-.md .md-h4::before,
-.md .md-h5::before,
-.md .md-h6::before {
-    color: var(--terminal-purple-soft);
-    font-weight: 400;
+    color: var(--terminal-muted);
+    font-size: 0.9rem;
 }
 
 /* Inline */
@@ -187,6 +161,258 @@
     opacity: 1;
 }
 
-.md s {
+.md s,
+.md-inline s {
     color: var(--terminal-muted);
+}
+
+.md mark,
+.md-inline mark {
+    padding: 0 0.2rem;
+    border-radius: 0.2rem;
+    background: rgba(var(--terminal-amber-rgb), 0.28);
+    color: var(--terminal-strong);
+}
+
+/* Titles and statuses: formatting only, sized by the text around them. */
+
+.md-inline code {
+    padding: 0 0.3rem;
+    border: 0.0625rem solid rgba(var(--terminal-green-rgb), 0.25);
+    border-radius: 0.3rem;
+    background: rgba(var(--terminal-green-rgb), 0.06);
+    color: var(--terminal-green);
+    font-size: 0.92em;
+}
+
+.md-inline strong {
+    color: var(--terminal-strong);
+    font-weight: 800;
+}
+
+/* Task lists */
+
+.md li.md-task {
+    list-style-type: none;
+}
+
+.md .md-checkbox {
+    appearance: none;
+    width: 1em;
+    height: 1em;
+    margin: 0 0.1rem 0 -1.45rem;
+    border: 0.0625rem solid var(--terminal-green);
+    border-radius: 0.25em;
+    background: var(--terminal-surface);
+    vertical-align: -0.125em;
+    opacity: 1;
+}
+
+.md .md-checkbox:checked {
+    background: var(--terminal-green);
+    box-shadow: inset 0 0 0 0.18em var(--terminal-surface);
+}
+
+.md li.md-task-done {
+    color: var(--terminal-muted);
+    text-decoration: line-through;
+}
+
+/* An inline-block does not inherit the strike: sub-tasks keep their own state. */
+.md li.md-task-done>ul,
+.md li.md-task-done>ol {
+    display: inline-block;
+    width: 100%;
+}
+
+/* Callouts: "> [!type] title". Full border, like every quote. */
+
+.md .md-callout {
+    --callout-rgb: var(--terminal-cyan-rgb);
+    margin-block: 0 1rem;
+    padding: 0.75rem 1rem;
+    border: 0.0625rem solid rgba(var(--callout-rgb), 0.5);
+    border-radius: 0.5rem;
+    background: rgba(var(--callout-rgb), 0.07);
+}
+
+.md .md-callout-success {
+    --callout-rgb: var(--terminal-green-rgb);
+}
+
+.md .md-callout-warning {
+    --callout-rgb: var(--terminal-amber-rgb);
+}
+
+.md .md-callout-danger {
+    --callout-rgb: var(--terminal-red-rgb);
+}
+
+.md .md-callout-example {
+    --callout-rgb: var(--terminal-purple-soft-rgb);
+}
+
+.md .md-callout-quote {
+    --callout-rgb: var(--terminal-muted-rgb);
+}
+
+.md .md-callout> :last-child {
+    margin-bottom: 0;
+}
+
+.md .md-callout-title {
+    margin-bottom: 0.5rem;
+    color: rgb(var(--callout-rgb));
+    font-weight: 700;
+}
+
+.md .md-callout>.md-callout-title:last-child,
+.md details.md-callout:not([open])>.md-callout-title {
+    margin-bottom: 0;
+}
+
+.md summary.md-callout-title {
+    cursor: pointer;
+}
+
+/* Wikilinks */
+
+.md .md-wikilink {
+    text-decoration-style: dashed;
+}
+
+.md .md-wikilink-missing {
+    border-bottom: 0.0625rem dashed var(--terminal-muted);
+    color: var(--terminal-muted);
+}
+
+/* HTML tags, images, footnotes, definition lists and math */
+
+.md kbd,
+.md-inline kbd {
+    padding: 0.05rem 0.4rem;
+    border: 0.0625rem solid rgba(var(--terminal-green-rgb), 0.45);
+    border-bottom-width: 0.15rem;
+    border-radius: 0.3rem;
+    background: var(--terminal-surface);
+    color: var(--terminal-strong);
+    font-size: 0.85em;
+}
+
+.md .md-image {
+    max-width: 100%;
+    height: auto;
+    border-radius: 0.5rem;
+}
+
+.md .md-details {
+    margin-block: 0 1rem;
+    padding: 0.6rem 1rem;
+    border: 0.0625rem solid rgba(var(--terminal-green-rgb), 0.3);
+    border-radius: 0.5rem;
+}
+
+.md .md-details>summary {
+    color: var(--terminal-green);
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.md .md-details[open]>summary {
+    margin-bottom: 0.75rem;
+}
+
+.md .md-details> :last-child {
+    margin-bottom: 0;
+}
+
+.md dl {
+    margin-block: 0 1rem;
+}
+
+.md dt {
+    color: var(--terminal-strong);
+    font-weight: 700;
+}
+
+.md dd {
+    margin: 0 0 0.5rem;
+    padding-left: 1.5rem;
+}
+
+.md dd>p {
+    margin-bottom: 0.25rem;
+}
+
+.md .footnotes-sep {
+    margin-block: 2rem 1rem;
+}
+
+.md .footnotes {
+    color: var(--terminal-muted);
+    font-size: 0.85em;
+}
+
+.md .footnote-ref a,
+.md .footnote-backref {
+    text-decoration: none;
+}
+
+.md .md-math-block {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-block: 0.25rem;
+    text-align: center;
+}
+
+.md div.md-math-block {
+    margin-block: 0 1rem;
+}
+
+/* Until math.js runs (or without JavaScript) the TeX source is shown. */
+.md .md-math:not(.md-math-ready) {
+    color: var(--terminal-muted);
+    white-space: pre-wrap;
+}
+
+/* Highlighted code (Pygments token classes) */
+
+.md pre.md-code::before {
+    content: attr(data-lang);
+    float: right;
+    margin-left: 1rem;
+    color: var(--terminal-muted);
+    font-size: 0.72rem;
+    user-select: none;
+}
+
+.md .md-code :is(.k, .kc, .kd, .kn, .kp, .kr, .ow, .nt) {
+    color: var(--terminal-purple-soft);
+}
+
+.md .md-code :is(.s, .s1, .s2, .sa, .sb, .sc, .sd, .se, .sh, .si, .sr, .ss, .sx, .dl, .nd) {
+    color: var(--terminal-amber);
+}
+
+.md .md-code :is(.m, .mb, .mf, .mh, .mi, .mo, .il, .kt, .nc, .ne, .nn) {
+    color: var(--terminal-cyan-soft);
+}
+
+.md .md-code :is(.nf, .fm, .nb, .bp) {
+    color: var(--terminal-cyan);
+}
+
+.md .md-code :is(.o, .na, .gi) {
+    color: var(--terminal-green);
+}
+
+.md .md-code :is(.gd, .err) {
+    color: var(--terminal-red);
+}
+
+.md .md-code :is(.c, .c1, .ch, .cm, .cp, .cpf, .cs) {
+    color: var(--terminal-muted);
+    font-style: italic;
 }

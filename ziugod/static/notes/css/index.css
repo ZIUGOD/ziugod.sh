@@ -1,70 +1,5 @@
-/* Terminal */
-
-.notes-terminal {
-    position: relative;
-    overflow: hidden;
-    border-color: rgba(var(--terminal-green-rgb), 0.55) !important;
-    background:
-        radial-gradient(circle at top right,
-            rgba(var(--terminal-purple-rgb), 0.08),
-            transparent 28rem),
-        var(--terminal-surface) !important;
-    box-shadow:
-        0 1rem 3rem rgba(var(--terminal-black-rgb), 0.6),
-        0 0 2rem rgba(var(--terminal-purple-rgb), 0.045) !important;
-}
-
-.notes-terminal::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    background-image: repeating-linear-gradient(to bottom,
-            transparent 0,
-            transparent 0.1875rem,
-            rgba(var(--terminal-white-rgb), 0.014) 0.25rem);
-}
-
-.notes-terminal>* {
-    position: relative;
-    z-index: 1;
-}
-
-/* Top bar */
-
-.notes-terminal-bar {
-    min-height: 2.7rem;
-    border-bottom-color: rgba(var(--terminal-green-rgb), 0.4) !important;
-    background:
-        linear-gradient(90deg,
-            rgba(var(--terminal-green-rgb), 0.03),
-            rgba(var(--terminal-purple-rgb), 0.045));
-}
-
-.notes-terminal-bar>span[aria-hidden="true"] {
-    font-size: 0.68rem;
-    text-shadow: 0 0 0.45rem currentColor;
-}
-
-/* Command */
-
-.notes-command {
-    padding-bottom: 1.1rem;
-    border-bottom: 0.0625rem dashed rgba(var(--terminal-green-rgb), 0.16);
-}
-
-.notes-command h1 {
-    letter-spacing: 0.01em;
-}
-
-.notes-command .text-success {
-    text-shadow: 0 0 0.65rem rgba(var(--terminal-green-rgb), 0.18);
-}
-
-.notes-path {
-    color: var(--terminal-purple-soft);
-    text-shadow: 0 0 0.7rem rgba(var(--terminal-purple-rgb), 0.2);
-}
+/* Note rows and the profile summary. The window and prompt around them come
+   from core/css/terminal.css. */
 
 /* List */
 
@@ -276,22 +211,6 @@
 /* Mobile */
 
 @media (max-width: 47.99875em) {
-    .notes-terminal-content {
-        padding: 1rem !important;
-    }
-
-    .notes-command h1 {
-        font-size: 0.88rem;
-        line-height: 1.6;
-        overflow-wrap: anywhere;
-    }
-
-    .note-link {
-        grid-template-columns: 2rem minmax(0, 1fr);
-        gap: 0.6rem;
-        padding-inline: 0.25rem;
-    }
-
     .note-entry {
         grid-template-columns: 3.75rem minmax(0, 1fr);
         gap: 0.6rem;

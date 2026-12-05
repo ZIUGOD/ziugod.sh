@@ -27,7 +27,7 @@ def _paginate(request, queryset):
     try:
         page_obj = paginator.page(request.GET.get("page", 1))
     except (PageNotAnInteger, EmptyPage):
-        raise Http404("Page not found.")
+        raise Http404("Page not found.") from None
 
     return {
         "notes": page_obj,

@@ -1,62 +1,15 @@
-/* Terminal */
+/* Login. The window and prompt come from core/css/terminal.css. */
 
-.login-terminal {
-    position: relative;
-    overflow: hidden;
+.login-window {
     max-width: 40rem;
     margin-inline: auto;
-    border-color: rgba(var(--terminal-green-rgb), 0.55) !important;
-    background:
-        radial-gradient(circle at top right,
-            rgba(var(--terminal-purple-rgb), 0.08),
-            transparent 28rem),
-        var(--terminal-surface) !important;
-    box-shadow:
-        0 1rem 3rem rgba(var(--terminal-black-rgb), 0.6),
-        0 0 2rem rgba(var(--terminal-purple-rgb), 0.045) !important;
 }
-
-.login-terminal>* {
-    position: relative;
-    z-index: 1;
-}
-
-/* Top bar */
-
-.login-terminal-bar {
-    min-height: 2.7rem;
-    border-bottom-color: rgba(var(--terminal-green-rgb), 0.4) !important;
-    background:
-        linear-gradient(90deg,
-            rgba(var(--terminal-green-rgb), 0.03),
-            rgba(var(--terminal-purple-rgb), 0.045));
-}
-
-.login-terminal-bar>span[aria-hidden="true"] {
-    font-size: 0.68rem;
-    text-shadow: 0 0 0.45rem currentColor;
-}
-
-/* Prompt */
-
-.login-path {
-    color: var(--terminal-purple-soft);
-    text-shadow: 0 0 0.7rem rgba(var(--terminal-purple-rgb), 0.2);
-}
-
-/* Error */
 
 .login-error {
     padding: 0.75rem 1rem;
-    border: 0.0625rem solid rgba(var(--bs-danger-rgb), 0.55);
+    border: 0.0625rem solid rgba(var(--terminal-red-rgb), 0.55);
     border-radius: 0.5rem;
-    background: rgba(var(--bs-danger-rgb), 0.06);
-}
-
-/* Form */
-
-.login-form {
-    padding-inline: 0;
+    background: rgba(var(--terminal-red-rgb), 0.06);
 }
 
 .login-field .form-control {
@@ -75,28 +28,6 @@
 .login-field .form-control:focus {
     border-bottom-color: var(--terminal-green);
     box-shadow: 0 0.35rem 0.75rem -0.5rem rgba(var(--terminal-green-rgb), 0.45);
-}
-
-/* Footer */
-
-.login-footer {
-    border-top-color: rgba(var(--terminal-green-rgb), 0.16) !important;
-}
-
-/* Mobile */
-
-@media (max-width: 47.99875em) {
-    .login-terminal-bar span.small {
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-    }
-
-    #login-title {
-        font-size: 0.88rem;
-        line-height: 1.6;
-        overflow-wrap: anywhere;
-    }
 }
 
 @media (prefers-reduced-motion: reduce) {

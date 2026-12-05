@@ -2,39 +2,48 @@
 {% load static markdown_extras %}
 {% block head %}
     <link rel="stylesheet" href="{% static 'notes/css/read_note.css' %}" />
-    <link rel="stylesheet" href="{% static 'core/css/markdown.css' %}" />
+    {% if "$" in note.content %}
+        <link rel="stylesheet" href="{% static 'vendor/temml/temml.css' %}" />
+        <script src="{% static 'core/js/math.js' %}" defer></script>
+    {% endif %}
 {% endblock %}
-{% block title %}~/note/{{ note.pk }}{% endblock %}
+{% block title %}~/note/{{ note.pk }} · {{ note.title|markdown_plain }}{% endblock %}
 {% block main %}
-    <article class="container mb-5 font-monospace" aria-labelledby="note-title">
-        <div class="border border-success rounded-4 bg-black shadow">
-            <header class="d-flex align-items-center gap-2 px-3 py-2 border-bottom border-success">
-                <span class="text-danger no-select" aria-hidden="true">●</span>
-                <span class="text-warning no-select" aria-hidden="true">●</span>
-                <span class="text-success no-select" aria-hidden="true">●</span>
-                <span class="ms-2 small text-secondary">notes://archive — terminal viewer</span>
-            </header>
-            <div class="p-5 pt-1">
-                <div class="my-3 text-light">
+    <article class="container font-monospace" aria-labelledby="note-title">
+        <div class="term-window">
+            <div class="term-bar">
+                {% include "components/window_dots.html" %}
+                <span class="term-bar-label">notes://archive — terminal viewer</span>
+            </div>
+            <div class="term-body">
+                <div class="term-title term-title-cursor note-command">
                     <a href="{% url 'profile' note.author.username %}"
-                       class="text-success text-decoration-none">{{ note.author.username }}@{{ site.hostname }}</a><span class="text-secondary">:</span><span class="text-primary">~/notes</span><span class="text-secondary">$</span>
+                       class="term-user text-decoration-none">{{ note.author.username }}@{{ site.hostname }}</a><span class="term-sep">:</span><span class="term-path">~/notes</span><span class="term-sep">$</span>
                     cat note_{{ note.pk }}.txt
                 </div>
-                <header class="mb-4 pb-3 border-bottom border-secondary">
-                    <h1 id="note-title" class="h2 mb-3 text-light">
-                        <span class="text-success" aria-hidden="true">#</span>
-                        {{ note.title }}
+                <header class="note-header">
+                    <h1 id="note-title" class="h2 mb-2">
+                        <span class="note-hash" aria-hidden="true">#</span>
+                        <span class="md-inline">{{ note.title|markdown_inline }}</span>
                     </h1>
+                    <p class="small text-secondary mb-0">
+                        <a href="{% url 'profile' note.author.username %}"
+                           class="note-byline">{{ note.author.username }}</a>
+                        · <time datetime="{{ note.created_at|date:'c' }}">{{ note.created_at|date:"Y-m-d H:i" }}</time>
+                        {% if note.updated_at|date:"YmdHi" != note.created_at|date:"YmdHi" %}
+                            · updated <time datetime="{{ note.updated_at|date:'c' }}">{{ note.updated_at|date:"Y-m-d H:i" }}</time>
+                        {% endif %}
+                    </p>
                 </header>
-                <div class="md mb-5 text-light lh-lg text-break">{{ note.content|markdown }}</div>
-                <ul class="list-unstyled small text-secondary">
-                    <li>{{ note.content|length }} {{ note.content|length|pluralize:"character, characters" }}</li>
-                    <li>{{ note.content|wordcount }} {{ note.content|wordcount|pluralize:"word, words" }}</li>
+                <div class="md note-content text-break">{{ note.content|markdown }}</div>
+                <ul class="note-stats list-unstyled small text-secondary">
+                    <li>{{ note.content|length }} character{{ note.content|length|pluralize }}</li>
+                    <li>{{ note.content|word_count }} word{{ note.content|word_count|pluralize }}</li>
                 </ul>
-                <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 pt-3 border-top border-secondary">
+                <div class="term-actions justify-content-between pt-3 term-divider">
                     <a href="{% url 'index' %}" class="btn btn-sm btn-outline-secondary">[&lt;] cd ..</a>
                     {% if is_author %}
-                        <nav class="d-flex flex-wrap gap-2" aria-label="Note actions">
+                        <nav class="term-actions" aria-label="Note actions">
                             <a href="{% url 'update_note' note.pk %}"
                                class="btn btn-sm btn-outline-warning">[~] edit</a>
                             <a href="{% url 'delete_note' note.pk %}"

@@ -30,7 +30,7 @@ def _int(name: str, default: int, minimum: int = 0) -> int:
     try:
         value = int(raw)
     except ValueError:
-        raise ImproperlyConfigured(f"{name} must be an integer, got {raw!r}")
+        raise ImproperlyConfigured(f"{name} must be an integer, got {raw!r}") from None
     if value < minimum:
         raise ImproperlyConfigured(f"{name} must be >= {minimum}, got {value}")
     return value
@@ -78,11 +78,20 @@ NOTE_EDITOR_ROWS = _int("NOTE_EDITOR_ROWS", 14, minimum=1)
 STATUS_MAX_LENGTH = _int("STATUS_MAX_LENGTH", 160, minimum=1)  # schema
 
 # --- Markdown ----------------------------------------------------------------
-# Notes are stored as raw text and rendered on read. Raw HTML in notes is always
-# escaped and images are disabled (see core/rendering.py).
+# Notes, titles and statuses are stored as raw text and rendered on read. Raw
+# HTML is always escaped, except a few bare tags (see core/markdown/extras.py).
 MARKDOWN_ENABLED = _bool("MARKDOWN_ENABLED", True)
+# Show "![alt](https://…)" as a picture. Its server then sees each reader's IP;
+# false turns images into plain links.
+MARKDOWN_IMAGES = _bool("MARKDOWN_IMAGES", True)
 # Keep single line breaks as <br>, so notes written as plain text look the same.
 MARKDOWN_BREAKS = _bool("MARKDOWN_BREAKS", True)
+# Code blocks longer than this are shown without syntax colors (0 disables
+# highlighting altogether).
+MARKDOWN_HIGHLIGHT_MAX_CHARS = _int("MARKDOWN_HIGHLIGHT_MAX_CHARS", 20_000)
+# Distinct [[wikilink]] targets resolved per note; the rest render as missing.
+# SQLite limits how many conditions one query may combine.
+MARKDOWN_MAX_WIKILINKS = _int("MARKDOWN_MAX_WIKILINKS", 200)
 
 # --- UI behaviour -----------------------------------------------------------
 DELETE_CONFIRM_DELAY_MS = _int("DELETE_CONFIRM_DELAY_MS", 1750)

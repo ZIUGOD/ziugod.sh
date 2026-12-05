@@ -1,28 +1,26 @@
 {% extends "base.html" %}
-{% load static %}
+{% load static markdown_extras %}
 {% block title %}~ / {{ profile_user.username }}{% endblock %}
 {% block head %}
     <link rel="stylesheet" href="{% static 'notes/css/index.css' %}" />
 {% endblock %}
 {% block main %}
-    <section class="container my-0 font-monospace" aria-labelledby="profile-title">
-        <div class="notes-terminal border border-success rounded-4 bg-black shadow">
-            <div class="notes-terminal-bar d-flex align-items-center gap-2 px-3 py-2 border-bottom border-success">
-                <span class="text-danger no-select" aria-hidden="true">●</span>
-                <span class="text-warning no-select" aria-hidden="true">●</span>
-                <span class="text-success no-select" aria-hidden="true">●</span>
-                <span class="ms-2 small text-secondary">users://{{ profile_user.username }} — profile viewer</span>
+    <section class="container font-monospace" aria-labelledby="profile-title">
+        <div class="term-window">
+            <div class="term-bar">
+                {% include "components/window_dots.html" %}
+                <span class="term-bar-label">users://{{ profile_user.username }} — profile viewer</span>
             </div>
-            <div class="notes-terminal-content p-3 p-md-4">
-                <div class="notes-command mb-4">
-                    <h1 id="profile-title" class="h5 mb-3 text-light">
-                        <span class="text-success">{% firstof user.username "guest" %}@{{ site.hostname }}</span><span class="text-secondary">:</span><span class="notes-path">~/users/{{ profile_user.username }}</span><span class="text-secondary">$</span>
+            <div class="term-body">
+                <div class="term-heading">
+                    <h1 id="profile-title" class="term-title mb-3">
+                        {% include "components/prompt.html" with who=user.username path="~/users/"|add:profile_user.username %}
                         finger {{ profile_user.username }}
                     </h1>
                     <dl class="profile-info small mb-0">
                         <div class="profile-row">
                             <dt class="text-secondary">login:</dt>
-                            <dd class="mb-0 text-light">
+                            <dd class="mb-0">
                                 {{ profile_user.username }}
                                 {% if is_own_profile %}<span class="text-success">[you]</span>{% endif %}
                             </dd>
@@ -30,26 +28,26 @@
                         {% if status %}
                             <div class="profile-row">
                                 <dt class="text-secondary">status:</dt>
-                                <dd class="mb-0 text-light profile-status">
-                                    {{ status }}
+                                <dd class="mb-0 profile-status md-inline">
+                                    {{ status|markdown_inline }}
                                 </dd>
                             </div>
                         {% endif %}
                         <div class="profile-row">
                             <dt class="text-secondary">member since:</dt>
-                            <dd class="mb-0 text-light">
+                            <dd class="mb-0">
                                 <time datetime="{{ profile_user.date_joined|date:'c' }}">{{ profile_user.date_joined|date:"Y-m-d" }}</time>
                             </dd>
                         </div>
                         <div class="profile-row">
                             <dt class="text-secondary">notes:</dt>
-                            <dd class="mb-0 text-light">
+                            <dd class="mb-0">
                                 {{ paginator.count }}
                             </dd>
                         </div>
                         <div class="profile-row">
                             <dt class="text-secondary">last note:</dt>
-                            <dd class="mb-0 text-light">
+                            <dd class="mb-0">
                                 {% if last_note_at %}
                                     <time datetime="{{ last_note_at|date:'c' }}">{{ last_note_at|date:"Y-m-d H:i" }}</time>
                                 {% else %}
@@ -74,7 +72,7 @@
                     ls --author={{ profile_user.username }} · page {{ page_obj.number }}/{{ paginator.num_pages }}
                 </div>
                 {% include "notes/note_list.html" %}
-                <div class="mt-4 pt-3 border-top border-secondary d-flex flex-wrap gap-2">
+                <div class="term-actions mt-4 pt-3 term-divider">
                     <a href="{% url 'index' %}" class="btn btn-sm btn-outline-secondary">[cd ..]</a>
                     {% if is_own_profile %}
                         <a href="{% url 'create_note' %}" class="btn btn-sm btn-outline-success">[+] new_note</a>

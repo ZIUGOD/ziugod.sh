@@ -5,18 +5,16 @@
     <link rel="stylesheet" href="{% static 'notes/css/index.css' %}" />
 {% endblock %}
 {% block main %}
-    <section class="container my-0 font-monospace" aria-labelledby="notes-title">
-        <div class="notes-terminal border border-success rounded-4 bg-black shadow">
-            <div class="notes-terminal-bar d-flex align-items-center gap-2 px-3 py-2 border-bottom border-success">
-                <span class="text-danger no-select" aria-hidden="true">●</span>
-                <span class="text-warning no-select" aria-hidden="true">●</span>
-                <span class="text-success no-select" aria-hidden="true">●</span>
-                <span class="ms-2 small text-secondary">notes://archive — terminal viewer</span>
+    <section class="container font-monospace" aria-labelledby="notes-title">
+        <div class="term-window">
+            <div class="term-bar">
+                {% include "components/window_dots.html" %}
+                <span class="term-bar-label">notes://archive — terminal viewer</span>
             </div>
-            <div class="notes-terminal-content p-3 p-md-4">
-                <div class="notes-command mb-4">
-                    <h1 id="notes-title" class="h5 mb-1 text-light">
-                        <span class="text-success">{% firstof user.username "guest" %}@{{ site.hostname }}</span><span class="text-secondary">:</span><span class="notes-path">~/notes</span><span class="text-secondary">$</span>
+            <div class="term-body">
+                <div class="term-heading">
+                    <h1 id="notes-title" class="term-title">
+                        {% include "components/prompt.html" with who=user.username path="~/notes" %}
                         ls --sort=time
                     </h1>
                     <div class="small text-secondary">

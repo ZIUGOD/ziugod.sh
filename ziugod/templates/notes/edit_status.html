@@ -2,34 +2,34 @@
 {% load static %}
 {% block title %}— ~/status{% endblock %}
 {% block head %}
-    <link rel="stylesheet" href="{% static 'notes/css/create_note.css' %}" />
+    <link rel="stylesheet" href="{% static 'core/css/editor.css' %}" />
+{% endblock %}
+{% block scripts %}
+    {{ block.super }}
+    <script src="{% static 'core/js/editor.js' %}" defer></script>
 {% endblock %}
 {% block main %}
-    <section class="container my-0 font-monospace"
-             aria-labelledby="edit-status-title">
-        <div class="border border-success rounded-4 bg-black shadow mb-5">
-            <div class="d-flex align-items-center gap-2 px-3 py-2 border-bottom border-success">
-                <span class="text-danger no-select" aria-hidden="true">●</span>
-                <span class="text-warning no-select" aria-hidden="true">●</span>
-                <span class="text-success no-select" aria-hidden="true">●</span>
-                <span class="ms-2 small text-secondary">{{ user }}@{{ site.hostname }}: ~</span>
+    <section class="container font-monospace" aria-labelledby="edit-status-title">
+        <div class="term-window">
+            <div class="term-bar">
+                {% include "components/window_dots.html" %}
+                <span class="term-bar-label">{{ user }}@{{ site.hostname }}: ~</span>
             </div>
-            <div class="p-5">
-                <h1 id="edit-status-title" class="h5 mb-5 text-light">
-                    <span class="text-success">{{ user }}@{{ site.hostname }}</span><span class="text-secondary">:</span><span class="text-primary">~</span><span class="text-secondary">$</span>
+            <div class="term-body">
+                <h1 id="edit-status-title" class="term-title term-title-cursor">
+                    {% include "components/prompt.html" with who=user.username path="~" %}
                     status --set
                 </h1>
-                <form method="post">
+                <form method="post" class="term-form">
                     {% csrf_token %}
-                    <div class="my-5">
-                        <label for="{{ form.status.id_for_label }}"
-                               class="form-label text-secondary">status=</label>
+                    <div class="term-field">
+                        <label for="{{ form.status.id_for_label }}" class="form-label">status=</label>
                         {{ form.status }}
                         {{ form.status.errors }}
                         <div class="form-text text-secondary">Max. {{ site.status_max_length }} characters. Leave empty to remove your status.</div>
                     </div>
                     {{ form.non_field_errors }}
-                    <div class="d-flex flex-wrap gap-2">
+                    <div class="term-actions">
                         <button type="submit" class="btn btn-sm btn-outline-success">
                             {% if has_status %}
                                 [~] update_status

@@ -1,18 +1,15 @@
-{% load static %}
-<header class="container mt-1 mb-2 font-monospace">
-    <div class="d-flex flex-column flex-md-row align-items-center justify-content-between gap-0 p-3 border border-success rounded-4 bg-black shadow">
-        <div class="d-flex flex-column flex-md-row align-items-center gap-3">
-            <a href="/"
-               class="d-flex align-items-center gap-3 text-decoration-none shadow border border-success rounded-circle"
-               aria-label="Home">
+<header class="site-header container font-monospace">
+    <div class="site-header-box">
+        <div class="site-identity">
+            <a href="{% url 'index' %}" class="avatar-link" aria-label="Home">
                 <img src="{{ site.avatar_url }}"
                      alt="{{ site.author }} avatar, go to home page"
                      referrerpolicy="no-referrer"
                      decoding="async"
                      class="no-select rounded-circle" />
             </a>
-            <div class="d-flex flex-column">
-                <div class="text-success fw-bold">
+            <div>
+                <div class="site-role">
                     {% if user.is_superuser %}
                         ROOT://NOTES
                     {% elif user.is_staff %}
@@ -26,61 +23,52 @@
                 <small class="text-secondary">{{ site.tagline }}</small>
             </div>
         </div>
-        <nav class="text-center text-md-end" aria-label="User navigation">
+        <nav class="site-session" aria-label="User navigation">
             {% if user.is_authenticated %}
-                <div class="d-flex flex-column align-items-center gap-3">
-                    <div class="mb-3">
-                        <span class="text-success">
-                            {% if user.is_superuser %}
-                                root
-                            {% elif user.is_staff %}
-                                operator
-                            {% else %}
-                                user
-                            {% endif %}
-                        </span><span class="text-secondary">@{{ site.hostname }}:</span><span class="text-primary">~</span><span class="text-secondary">$</span>
-                        whoami
-                        <div class="small text-light">
-                            <a href="{% url 'profile' user.username %}"
-                               class="link-light text-decoration-none">{{ user.username }}</a>
-                            {% if user.is_superuser %}
-                                <span class="text-danger">[uid=0 | god_mode]</span>
-                            {% elif user.is_staff %}
-                                <span class="text-warning">[staff | sudo_enabled]</span>
-                            {% else %}
-                                <span class="text-success">[authenticated]</span>
-                            {% endif %}
-                        </div>
-                    </div>
-                    <div class="header-action-stack d-flex flex-column align-items-center align-items-md-end gap-2">
-                        <div class="header-action-row d-flex flex-wrap justify-content-center justify-content-md-end gap-2">
-                            <a href="{% url 'create_note' %}"
-                               class="btn btn-sm btn-outline-success rounded-3">[+] new_note</a>
-                            <form method="post" action="{% url 'logout' %}">
-                                {% csrf_token %}
-                                <button type="submit"
-                                        class="btn btn-sm btn-outline-danger rounded-3">[x] logout</button>
-                            </form>
-                        </div>
-                        {% if user.is_staff %}
-                            <div class="header-admin-row">
-                                <a href="{% url 'admin:index' %}"
-                                   class="btn btn-sm btn-outline-warning rounded-3 admin-console-link"
-                                   aria-label="Open admin console">
-                                    <span class="admin-console-prompt" aria-hidden="true">$</span> sudo ./admin_console
-                                </a>
-                            </div>
-                        {% endif %}
-                    </div>
+                <div class="small">
+                    {% if user.is_superuser %}
+                        {% include "components/prompt.html" with who="root" path="~" %}
+                    {% elif user.is_staff %}
+                        {% include "components/prompt.html" with who="operator" path="~" %}
+                    {% else %}
+                        {% include "components/prompt.html" with who="user" path="~" %}
+                    {% endif %}
+                    whoami
+                </div>
+                <div class="small">
+                    <a href="{% url 'profile' user.username %}"
+                       class="link-light text-decoration-none">{{ user.username }}</a>
+                    {% if user.is_superuser %}
+                        <span class="text-danger">[uid=0 | god_mode]</span>
+                    {% elif user.is_staff %}
+                        <span class="text-warning">[staff | sudo_enabled]</span>
+                    {% else %}
+                        <span class="text-success">[authenticated]</span>
+                    {% endif %}
+                </div>
+                <div class="site-actions">
+                    <a href="{% url 'create_note' %}" class="btn btn-sm btn-outline-success">[+] new_note</a>
+                    {% if user.is_staff %}
+                        <a href="{% url 'admin:index' %}"
+                           class="btn btn-sm btn-outline-warning admin-console-link"
+                           aria-label="Open admin console">
+                            <span class="admin-console-prompt" aria-hidden="true">$</span> sudo ./admin_console
+                        </a>
+                    {% endif %}
+                    <form method="post" action="{% url 'logout' %}">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-sm btn-outline-danger">[x] logout</button>
+                    </form>
                 </div>
             {% else %}
-                <div class="mb-3">
-                    <span class="text-success">guest</span><span class="text-secondary">@{{ site.hostname }}:</span><span class="text-primary">~</span><span class="text-secondary">$</span>
+                <div class="small">
+                    {% include "components/prompt.html" with who="guest" path="~" %}
                     session --status
-                    <div class="small text-warning">anonymous [read-only]</div>
                 </div>
-                <a href="{% url 'login' %}"
-                   class="btn btn-sm btn-outline-success rounded-3">[&gt;] authenticate</a>
+                <div class="small text-warning">anonymous [read-only]</div>
+                <div class="site-actions">
+                    <a href="{% url 'login' %}" class="btn btn-sm btn-outline-success">[&gt;] authenticate</a>
+                </div>
             {% endif %}
         </nav>
     </div>
