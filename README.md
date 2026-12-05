@@ -75,7 +75,7 @@ The project ships a container image, a load balancer friendly health check (`/he
 
 ## Markdown
 
-Notes render Markdown on read: CommonMark with tables and strikethrough, raw HTML escaped, images disabled and dangerous link schemes blocked. Content is still stored as plain text, so existing notes look the same. Note headings are demoted one level so the page keeps a single `<h1>`, and the Markdown styles are scoped to the note content, so buttons, titles and the rest of the site are untouched.
+Note content renders as Markdown on read and in the delete confirmation preview: CommonMark with tables and strikethrough, raw HTML escaped, images disabled and dangerous link schemes blocked. Content is still stored as plain text, so existing notes look the same. Note headings are demoted one level so the page keeps a single `<h1>`, and the Markdown styles are scoped to note content, so titles and buttons remain untouched.
 
 The create and edit pages use an Obsidian-style live editor: formatting appears as you type, and the syntax marks (`**`, `#`, backticks) hide while the cursor is outside the span and come back when it enters. It enhances the plain textarea, so the form works without JavaScript, and the server never trusts what the editor shows. See [editor/README.md](editor/README.md).
 

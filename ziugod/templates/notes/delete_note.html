@@ -1,8 +1,9 @@
 {% extends "base.html" %}
-{% load static %}
+{% load static markdown_extras %}
 {% block title %}— ~/note/{{ note.pk }}/delete{% endblock %}
 {% block head %}
     <link rel="stylesheet" href="{% static 'notes/css/delete_note.css' %}" />
+    <link rel="stylesheet" href="{% static 'core/css/markdown.css' %}" />
 {% endblock %}
 {% block main %}
     <section class="container mt-0 mb-5 font-monospace"
@@ -25,7 +26,7 @@
                      aria-live="polite">
                     <p class="mb-2 text-secondary">target.title=</p>
                     <p class="mb-0 text-light">{{ note.title }}</p>
-                    <p class="mb-0 text-light">{{ note.note_summary }}</p>
+                    <div class="md text-light">{{ note.note_summary|markdown }}</div>
                 </div>
                 <p id="delete-warning" class="mb-4 text-warning" role="alert">warning: this action cannot be undone.</p>
                 <form method="post"

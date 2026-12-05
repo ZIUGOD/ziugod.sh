@@ -150,3 +150,20 @@ class ReadNoteMarkdownTests(TestCase):
         note.refresh_from_db()
 
         self.assertEqual(note.content, raw)
+
+
+class DeleteNoteMarkdownTests(TestCase):
+    def test_confirmation_summary_renders_markdown_safely(self):
+        author = get_user_model().objects.create_user("delete-writer", password="x")
+        note = Note.objects.create(
+            title="delete preview",
+            content="**strong**\n\n<script>x</script>",
+            author=author,
+        )
+        self.client.force_login(author)
+
+        response = self.client.get(reverse("delete_note", args=[note.pk]))
+
+        self.assertContains(response, "<strong>strong</strong>", html=True)
+        self.assertNotContains(response, "<script>x</script>")
+        self.assertContains(response, escape("<script>x</script>"))
