@@ -2,7 +2,7 @@
 
 ## Markdown
 
-The supported dialect is described in the [README](../README.md#markdown).
+The supported dialect is described in the [README](../README.md#whats-in-the-box).
 
 ### Decisions
 
