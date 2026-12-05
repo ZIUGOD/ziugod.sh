@@ -1,49 +1,82 @@
+/* Design tokens. Edit colours HERE and the whole site follows.
+   Each colour is defined once, as an RGB triplet (--x-rgb). The solid colour
+   (--x) is derived from it, and translucent uses write rgba(var(--x-rgb), a).
+   No other stylesheet should contain a literal colour. */
+
 :root {
-    --terminal-bg: #030a05;
-    --terminal-surface: #000000;
-    --terminal-text: #eafff1;
-    --terminal-muted: #8fb59d;
-    --terminal-border: #1f7a43;
-    --terminal-green: #00ff66;
-    --terminal-green-rgb: 0, 255, 102;
-    --terminal-cyan: #00e5ff;
+    /* Surfaces and text */
+    --terminal-bg-rgb: 3, 10, 5;
+    --terminal-surface-rgb: 0, 0, 0;
+    --terminal-field-focus-rgb: 2, 3, 2;
+    --terminal-text-rgb: 234, 255, 241;
+    --terminal-strong-rgb: 255, 255, 255;
+    --terminal-muted-rgb: 143, 181, 157;
+    --terminal-placeholder-rgb: 79, 160, 106;
+    --terminal-on-accent-rgb: 0, 0, 0;
+    --terminal-black-rgb: 0, 0, 0;
+    --terminal-white-rgb: 255, 255, 255;
+
+    /* Accents */
+    --terminal-border-rgb: 0, 179, 0;
+    --terminal-green-rgb: 0, 255, 0;
     --terminal-cyan-rgb: 0, 229, 255;
-    --terminal-amber: #ffc400;
-    --terminal-red: #ff3355;
-    --terminal-red-rgb: 255, 51, 85;
+    --terminal-cyan-soft-rgb: 138, 243, 255;
     --terminal-amber-rgb: 255, 196, 0;
-    --terminal-purple: #a64dff;
-    --terminal-purple-soft: #c37dff;
-    --terminal-purple-rgb: 166, 77, 255;
+    --terminal-red-rgb: 255, 51, 85;
+    --terminal-purple-rgb: 127, 0, 255;
+    --terminal-purple-soft-rgb: 195, 125, 255;
+
+    /* Solid colours, derived from the triplets above */
+    --terminal-bg: rgb(var(--terminal-bg-rgb));
+    --terminal-surface: rgb(var(--terminal-surface-rgb));
+    --terminal-field-focus: rgb(var(--terminal-field-focus-rgb));
+    --terminal-text: rgb(var(--terminal-text-rgb));
+    --terminal-strong: rgb(var(--terminal-strong-rgb));
+    --terminal-muted: rgb(var(--terminal-muted-rgb));
+    --terminal-placeholder: rgb(var(--terminal-placeholder-rgb));
+    --terminal-on-accent: rgb(var(--terminal-on-accent-rgb));
+    --terminal-border: rgb(var(--terminal-border-rgb));
+    --terminal-green: rgb(var(--terminal-green-rgb));
+    --terminal-cyan: rgb(var(--terminal-cyan-rgb));
+    --terminal-cyan-soft: rgb(var(--terminal-cyan-soft-rgb));
+    --terminal-amber: rgb(var(--terminal-amber-rgb));
+    --terminal-red: rgb(var(--terminal-red-rgb));
+    --terminal-purple: rgb(var(--terminal-purple-rgb));
+    --terminal-purple-soft: rgb(var(--terminal-purple-soft-rgb));
+
+    /* Admin console hover fade: swap the two values to invert it. */
+    --fade-from-rgb: var(--terminal-green-rgb);
+    --fade-to-rgb: var(--terminal-purple-rgb);
+    --fade-angle: 30deg;
 }
 
 [data-bs-theme="dark"] {
     color-scheme: dark;
     --bs-body-bg: var(--terminal-bg);
-    --bs-body-bg-rgb: 3, 10, 5;
+    --bs-body-bg-rgb: var(--terminal-bg-rgb);
     --bs-body-color: var(--terminal-text);
-    --bs-body-color-rgb: 234, 255, 241;
-    --bs-emphasis-color: #ffffff;
+    --bs-body-color-rgb: var(--terminal-text-rgb);
+    --bs-emphasis-color: var(--terminal-strong);
     --bs-secondary-color: var(--terminal-muted);
-    --bs-secondary-color-rgb: 143, 181, 157;
+    --bs-secondary-color-rgb: var(--terminal-muted-rgb);
     --bs-border-color: var(--terminal-border);
     --bs-success: var(--terminal-green);
     --bs-success-rgb: var(--terminal-green-rgb);
     --bs-info: var(--terminal-cyan);
-    --bs-info-rgb: 0, 229, 255;
+    --bs-info-rgb: var(--terminal-cyan-rgb);
     --bs-warning: var(--terminal-amber);
-    --bs-warning-rgb: 255, 196, 0;
+    --bs-warning-rgb: var(--terminal-amber-rgb);
     --bs-danger: var(--terminal-red);
-    --bs-danger-rgb: 255, 51, 85;
+    --bs-danger-rgb: var(--terminal-red-rgb);
     --bs-link-color: var(--terminal-cyan);
-    --bs-link-hover-color: #8af3ff;
+    --bs-link-hover-color: var(--terminal-cyan-soft);
     --bs-focus-ring-color: rgba(var(--terminal-green-rgb), 0.35);
     --bs-form-control-bg: var(--terminal-surface);
     --bs-form-control-color: var(--terminal-text);
     --bs-form-control-border-color: var(--terminal-border);
     --bs-form-control-focus-border-color: var(--terminal-green);
     --bs-form-control-focus-box-shadow: 0 0 0 0.25rem rgba(var(--terminal-green-rgb), 0.15);
-    --bs-form-control-placeholder-color: #4fa06a;
+    --bs-form-control-placeholder-color: var(--terminal-placeholder);
 }
 
 html {
@@ -75,7 +108,7 @@ a {
 }
 
 .admin-console-link:hover {
-    box-shadow: 0 0 0 1px var(--terminal-amber), 0 0 1rem rgba(var(--terminal-amber-rgb), 0.2);
+    box-shadow: 0 0 0 0.1em var(--terminal-amber), 0 0 1rem rgba(var(--terminal-amber-rgb), 0.2);
 }
 
 .admin-console-prompt {
@@ -87,8 +120,8 @@ a:focus-visible,
 button:focus-visible,
 input:focus-visible,
 textarea:focus-visible {
-    outline: 2px solid var(--terminal-green);
-    outline-offset: 3px;
+    outline: 0.125rem solid var(--terminal-green);
+    outline-offset: 0.1875rem;
 }
 
 .form-control {
@@ -109,7 +142,7 @@ textarea.form-control {
 }
 
 ::selection {
-    color: #000000;
+    color: var(--terminal-on-accent);
     background-color: var(--terminal-green);
 }
 
@@ -123,8 +156,8 @@ textarea.form-control {
 
 ::-webkit-scrollbar-thumb {
     background: var(--terminal-border);
-    border: 2px solid var(--terminal-bg);
-    border-radius: 999px;
+    border: 0.125rem solid var(--terminal-bg);
+    border-radius: 100vmax;
 }
 
 ::-webkit-scrollbar-thumb:hover {
@@ -155,8 +188,8 @@ header>div {
             transparent 45%),
         var(--terminal-surface) !important;
     box-shadow:
-        0 0 0 1px rgba(var(--terminal-green-rgb), 0.04),
-        0 0.75rem 2rem rgba(0, 0, 0, 0.65),
+        0 0 0 0.0625rem rgba(var(--terminal-green-rgb), 0.04),
+        0 0.75rem 2rem rgba(var(--terminal-black-rgb), 0.65),
         0 0 1.75rem rgba(var(--terminal-purple-rgb), 0.05) !important;
 }
 
@@ -167,8 +200,8 @@ header>div::before {
     pointer-events: none;
     background-image: repeating-linear-gradient(to bottom,
             transparent 0,
-            transparent 3px,
-            rgba(255, 255, 255, 0.015) 4px);
+            transparent 0.1875rem,
+            rgba(var(--terminal-white-rgb), 0.015) 0.25rem);
     opacity: 0.2;
 }
 
@@ -191,7 +224,7 @@ header a[aria-label="Home"]::after {
     content: "";
     position: absolute;
     inset: -0.35rem;
-    border: 1px solid rgba(var(--terminal-purple-rgb), 0.15);
+    border: 0.0625rem solid rgba(var(--terminal-purple-rgb), 0.15);
     border-radius: 50%;
     pointer-events: none;
 }
@@ -199,11 +232,13 @@ header a[aria-label="Home"]::after {
 header a[aria-label="Home"]:hover {
     border-color: var(--terminal-purple-soft) !important;
     box-shadow:
-        0 0 0 1px rgba(var(--terminal-purple-rgb), 0.35),
+        0 0 0 0.0625rem rgba(var(--terminal-purple-rgb), 0.35),
         0 0 1.4rem rgba(var(--terminal-purple-rgb), 0.25) !important;
 }
 
 header a[aria-label="Home"] img {
+    width: 4.5rem;
+    height: 4.5rem;
     object-fit: cover;
     filter:
         saturate(0.9) contrast(1.04);
@@ -241,7 +276,7 @@ header .btn {
 }
 
 /* Interactive surfaces: the admin-console hover, shared by the whole site.
-   Rest: faint two-colour tint. Hover: 1px ring + soft glow + saturated gradient.
+   Rest: faint two-colour tint. Hover: ring + soft glow + saturated gradient.
    Each button colour defines its pair via --fx (from) and --fx-to (to). */
 
 .btn-outline-success {
@@ -265,10 +300,10 @@ header .btn {
 }
 
 .btn[class*="btn-outline-"] {
-    --bs-btn-hover-color: #000;
+    --bs-btn-hover-color: var(--terminal-on-accent);
     --bs-btn-hover-bg: transparent;
     --bs-btn-hover-border-color: rgb(var(--fx));
-    --bs-btn-active-color: #000;
+    --bs-btn-active-color: var(--terminal-on-accent);
     --bs-btn-active-bg: transparent;
     --bs-btn-active-border-color: rgb(var(--fx));
     background-image: linear-gradient(90deg,
@@ -286,7 +321,7 @@ header .btn {
             rgba(var(--fx), 0.95),
             rgba(var(--fx-to), 0.85));
     box-shadow:
-        0 0 0 1px rgb(var(--fx)),
+        0 0 0 0.0625rem rgb(var(--fx)),
         0 0 1rem rgba(var(--fx), 0.25);
 }
 
@@ -300,13 +335,13 @@ header .btn {
             rgba(var(--terminal-purple-rgb), 0.1),
             transparent);
     box-shadow:
-        0 0 0 1px rgba(var(--terminal-green-rgb), 0.55),
+        0 0 0 0.0625rem rgba(var(--terminal-green-rgb), 0.55),
         0 0 1rem rgba(var(--terminal-green-rgb), 0.15);
 }
 
 .form-control:focus {
     box-shadow:
-        0 0 0 1px var(--terminal-green),
+        0 0 0 0.0625rem var(--terminal-green),
         0 0 1rem rgba(var(--terminal-green-rgb), 0.2);
 }
 
@@ -325,11 +360,13 @@ header .btn {
             rgba(var(--terminal-purple-rgb), 0.035));
 }
 
-.admin-console-link:hover {
-    background:
-        linear-gradient(90deg,
-            rgba(239, 183, 1, 0.982),
-            rgba(123, 10, 236, 0.877));
+/* Hover/focus fade. Same specificity as the shared rule above and later in
+   the file, so it wins. Colours and angle come from --fade-* in :root. */
+.btn.admin-console-link:hover:not(:disabled):not(.disabled),
+.btn.admin-console-link:focus-visible {
+    background-image: linear-gradient(var(--fade-angle),
+            rgb(var(--fade-from-rgb)),
+            rgb(var(--fade-to-rgb)));
 }
 
 /* Footer */
@@ -342,10 +379,10 @@ footer>div {
 footer>div::before {
     content: "";
     position: absolute;
-    top: -1px;
+    top: -0.0625rem;
     left: 50%;
     width: 35%;
-    height: 1px;
+    height: 0.0625rem;
     transform: translateX(-50%);
     background: linear-gradient(90deg,
             transparent,
@@ -397,7 +434,7 @@ footer .text-success.no-select {
 
 /* Responsive */
 
-@media (max-width: 767.98px) {
+@media (max-width: 47.99875em) {
     header {
         margin-top: 0.5rem !important;
     }
@@ -410,21 +447,12 @@ footer .text-success.no-select {
         width: 100%;
         margin-top: 1rem;
         padding-top: 1rem;
-        border-top: 1px dashed rgba(var(--terminal-green-rgb), 0.18);
+        border-top: 0.0625rem dashed rgba(var(--terminal-green-rgb), 0.18);
     }
 
-    .header-action-stack {
-        width: 100%;
-    }
-
-    .header-action-row {
-        width: 100%;
-    }
-
-    .header-admin-row {
-        width: 100%;
-    }
-
+    .header-action-stack,
+    .header-action-row,
+    .header-admin-row,
     .admin-console-link {
         width: 100%;
     }

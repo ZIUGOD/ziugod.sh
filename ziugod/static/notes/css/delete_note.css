@@ -13,8 +13,8 @@ section[aria-labelledby="delete-note-title"]>div {
             transparent 28rem),
         var(--terminal-surface) !important;
     box-shadow:
-        0 0 0 1px rgba(var(--terminal-red-rgb), 0.05),
-        0 1rem 3rem rgba(0, 0, 0, 0.68),
+        0 0 0 0.0625rem rgba(var(--terminal-red-rgb), 0.05),
+        0 1rem 3rem rgba(var(--terminal-black-rgb), 0.68),
         0 0 2rem rgba(var(--terminal-red-rgb), 0.06) !important;
 }
 
@@ -27,8 +27,8 @@ section[aria-labelledby="delete-note-title"]>div::before {
     opacity: 0.16;
     background-image: repeating-linear-gradient(to bottom,
             transparent 0,
-            transparent 3px,
-            rgba(255, 255, 255, 0.018) 4px);
+            transparent 0.1875rem,
+            rgba(var(--terminal-white-rgb), 0.018) 0.25rem);
 }
 
 section[aria-labelledby="delete-note-title"]>div>* {
@@ -56,7 +56,7 @@ section[aria-labelledby="delete-note-title"]>div>div:first-child>span[aria-hidde
 
 #delete-note-title {
     padding-bottom: 1rem;
-    border-bottom: 1px dashed rgba(var(--terminal-red-rgb), 0.2);
+    border-bottom: 0.0625rem dashed rgba(var(--terminal-red-rgb), 0.2);
     letter-spacing: 0.01em;
 }
 
@@ -130,7 +130,7 @@ section[aria-labelledby="delete-note-title"] .text-danger {
 #delete-warning {
     display: inline-block;
     padding: 0.45rem 0.65rem;
-    border: 1px solid rgba(var(--terminal-amber-rgb), 0.22);
+    border: 0.0625rem solid rgba(var(--terminal-amber-rgb), 0.22);
     border-radius: 0.4rem;
     background: rgba(var(--terminal-amber-rgb), 0.035);
     font-size: 0.85rem;
@@ -163,7 +163,7 @@ section[aria-labelledby="delete-note-title"] form::before {
     left: 0;
     bottom: -1.5rem;
     width: 8rem;
-    height: 1px;
+    height: 0.0625rem;
     background: linear-gradient(90deg,
             rgba(var(--terminal-red-rgb), 0.5),
             transparent);
@@ -190,7 +190,7 @@ section[aria-labelledby="delete-note-title"] form {
 
 /* Mobile */
 
-@media (max-width: 767.98px) {
+@media (max-width: 47.99875em) {
     section[aria-labelledby="delete-note-title"]>div>.p-5 {
         padding: 1rem !important;
     }

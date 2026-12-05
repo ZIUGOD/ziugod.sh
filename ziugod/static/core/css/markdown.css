@@ -89,7 +89,7 @@
 /* Inline */
 
 .md strong {
-    color: #ffffff;
+    color: var(--terminal-strong);
 }
 
 .md a {
@@ -104,7 +104,7 @@
 
 .md code {
     padding: 0.1rem 0.35rem;
-    border: 1px solid rgba(var(--terminal-green-rgb), 0.25);
+    border: 0.0625rem solid rgba(var(--terminal-green-rgb), 0.25);
     border-radius: 0.3rem;
     background: rgba(var(--terminal-green-rgb), 0.06);
     color: var(--terminal-green);
@@ -132,7 +132,7 @@
 .md pre {
     overflow-x: auto;
     padding: 0.9rem 1rem;
-    border: 1px solid rgba(var(--terminal-green-rgb), 0.3);
+    border: 0.0625rem solid rgba(var(--terminal-green-rgb), 0.3);
     border-radius: 0.5rem;
     background: var(--terminal-surface);
 }
@@ -149,7 +149,7 @@
 
 .md blockquote {
     padding: 0.6rem 1rem;
-    border: 1px dashed rgba(var(--terminal-purple-rgb), 0.55);
+    border: 0.0625rem dashed rgba(var(--terminal-purple-rgb), 0.55);
     border-radius: 0.5rem;
     background: rgba(var(--terminal-purple-rgb), 0.05);
     color: var(--terminal-muted);
@@ -171,7 +171,7 @@
 .md th,
 .md td {
     padding: 0.4rem 0.8rem;
-    border: 1px solid rgba(var(--terminal-green-rgb), 0.25);
+    border: 0.0625rem solid rgba(var(--terminal-green-rgb), 0.25);
 }
 
 .md th {
@@ -183,7 +183,7 @@
 .md hr {
     margin-block: 1.5rem;
     border: 0;
-    border-top: 1px dashed rgba(var(--terminal-green-rgb), 0.3);
+    border-top: 0.0625rem dashed rgba(var(--terminal-green-rgb), 0.3);
     opacity: 1;
 }
 

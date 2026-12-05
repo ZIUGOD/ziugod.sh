@@ -9,7 +9,7 @@
 .md-editor:focus-within {
     border-color: var(--terminal-green);
     box-shadow:
-        0 0 0 1px var(--terminal-green),
+        0 0 0 0.0625rem var(--terminal-green),
         0 0 1rem rgba(var(--terminal-green-rgb), 0.2);
 }
 
@@ -65,7 +65,7 @@
 /* Inline formatting */
 
 .md-editor .cm-md-strong {
-    color: #ffffff;
+    color: var(--terminal-strong);
     font-weight: 700;
 }
 
@@ -112,7 +112,7 @@
     display: inline-block;
     width: 100%;
     vertical-align: middle;
-    border-top: 1px dashed rgba(var(--terminal-green-rgb), 0.4);
+    border-top: 0.0625rem dashed rgba(var(--terminal-green-rgb), 0.4);
 }
 
 .md-editor .cm-md-hr-source {

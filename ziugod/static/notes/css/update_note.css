@@ -13,8 +13,8 @@ article[aria-labelledby="note-title"]>div {
             transparent 30rem),
         var(--terminal-surface) !important;
     box-shadow:
-        0 0 0 1px rgba(var(--terminal-green-rgb), 0.045),
-        0 1rem 3rem rgba(0, 0, 0, 0.68),
+        0 0 0 0.0625rem rgba(var(--terminal-green-rgb), 0.045),
+        0 1rem 3rem rgba(var(--terminal-black-rgb), 0.68),
         0 0 2rem rgba(var(--terminal-purple-rgb), 0.055) !important;
 }
 
@@ -27,8 +27,8 @@ article[aria-labelledby="note-title"]>div::before {
     opacity: 0.15;
     background-image: repeating-linear-gradient(to bottom,
             transparent 0,
-            transparent 3px,
-            rgba(255, 255, 255, 0.018) 4px);
+            transparent 0.1875rem,
+            rgba(var(--terminal-white-rgb), 0.018) 0.25rem);
 }
 
 article[aria-labelledby="note-title"]>div>* {
@@ -56,7 +56,7 @@ article[aria-labelledby="note-title"]>div>header:first-child>span[aria-hidden="t
 
 article[aria-labelledby="note-title"] .p-5>.my-3 {
     padding-bottom: 1rem;
-    border-bottom: 1px dashed rgba(var(--terminal-green-rgb), 0.16);
+    border-bottom: 0.0625rem dashed rgba(var(--terminal-green-rgb), 0.16);
     letter-spacing: 0.01em;
 }
 
@@ -103,9 +103,9 @@ article[aria-labelledby="note-title"] header.mb-4::after {
     content: "";
     position: absolute;
     left: 0;
-    bottom: -1px;
+    bottom: -0.0625rem;
     width: 8rem;
-    height: 1px;
+    height: 0.0625rem;
     background: linear-gradient(90deg,
             var(--terminal-purple-soft),
             rgba(var(--terminal-green-rgb), 0.55),
@@ -123,7 +123,7 @@ article[aria-labelledby="note-title"] .lh-lg {
 }
 
 article[aria-labelledby="note-title"] .lh-lg::selection {
-    color: #000;
+    color: var(--terminal-on-accent);
     background-color: var(--terminal-purple-soft);
 }
 
@@ -135,8 +135,8 @@ article[aria-labelledby="note-title"] ul.small {
     gap: 0.5rem 1.25rem;
     margin-bottom: 1.5rem;
     padding: 0.75rem 0;
-    border-top: 1px dashed rgba(var(--terminal-green-rgb), 0.1);
-    border-bottom: 1px dashed rgba(var(--terminal-green-rgb), 0.1);
+    border-top: 0.0625rem dashed rgba(var(--terminal-green-rgb), 0.1);
+    border-bottom: 0.0625rem dashed rgba(var(--terminal-green-rgb), 0.1);
 }
 
 article[aria-labelledby="note-title"] ul.small li {
@@ -186,7 +186,7 @@ article[aria-labelledby="note-title"] .btn {
 
 /* Mobile */
 
-@media (max-width: 767.98px) {
+@media (max-width: 47.99875em) {
     article[aria-labelledby="note-title"]>div>.p-5 {
         padding: 1rem !important;
     }
