@@ -21,6 +21,7 @@ ziugod/staticfiles
 .cursor
 .vscode
 .idea
+deploy
 docs
 README.md
 .ruff_cache

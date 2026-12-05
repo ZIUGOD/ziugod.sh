@@ -85,6 +85,14 @@ They run in the browser and add no request or query.
 - **Drafts stay on that browser,** per user. A draft is never applied without a click, logging out erases them all, and they expire after `DRAFT_MAX_AGE_DAYS`.
 - Inside the content editor `ctrl+k` still inserts a link.
 
+## Request limits
+
+- **In the browser:** the same link or form is not sent twice in a row, and a burst of clicks waits a few seconds. It is a courtesy brake, not a protection.
+- **At sign-in:** after 5 failures for one name, or 20 for any name, an address waits 15 minutes (site and admin). Requires migration `security 0001`.
+- **In front of the server:** nginx limits in `deploy/`. See [the deployment guide](docs/DEPLOY-AWS.md#rate-limits), including `TRUSTED_PROXIES` for anything behind a proxy.
+
+Numbers and switches are in `ziugod/core/config.py` (`BRAKE_*`, `LOGIN_*`).
+
 ## Living terminal
 
 Small things that move by themselves, so the site feels switched on. **They run entirely in the visitor's browser** and add no request, route or database query: they use what the pages already carry.
@@ -146,10 +154,12 @@ The create, edit and status pages use a live editor: formatting appears as you t
 ziugod/
 ├── core/                # settings (base / development / production), config, urls
 │   └── markdown/        # the server renderer and its Obsidian plugins
+├── features/security/   # limit of failed sign-ins
 ├── features/notes/      # models, views, forms, urls, admin, template filters, tests, commands
 ├── static/              # core/ (shared), notes/, registration/
 └── templates/           # every template lives here, none inside the apps
 editor/                  # source of the live Markdown editor, bundled into static/
+deploy/                  # nginx rate limits and a compose file
 docs/                    # deployment guide and roadmap
 pyproject.toml, uv.lock  # Python dependencies and tool settings
 ```

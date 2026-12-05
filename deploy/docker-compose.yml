@@ -1,0 +1,46 @@
+# The app behind nginx with rate limits, on one machine. From this folder:
+#   SECRET_KEY=... ALLOWED_HOSTS=ziugod.site docker compose up -d --build
+# nginx listens in plain HTTP: put TLS in front of it (a load balancer or CDN),
+# or add certificates to the template. See docs/DEPLOY-AWS.md.
+services:
+  app:
+    build: ..
+    restart: unless-stopped
+    environment:
+      SECRET_KEY: ${SECRET_KEY:?set SECRET_KEY}
+      ALLOWED_HOSTS: ${ALLOWED_HOSTS:?set ALLOWED_HOSTS}
+      CSRF_TRUSTED_ORIGINS: ${CSRF_TRUSTED_ORIGINS:-}
+      SSL_REDIRECT: ${SSL_REDIRECT:-true}
+      USE_X_FORWARDED_PROTO: "true"
+      TRUSTED_PROXIES: "1"
+    volumes:
+      - data:/data
+
+  nginx:
+    image: nginx:stable-alpine
+    restart: unless-stopped
+    depends_on:
+      - app
+    ports:
+      - "${HTTP_PORT:-80}:80"
+    volumes:
+      - ./nginx/ziugod.conf.template:/etc/nginx/templates/default.conf.template:ro
+    environment:
+      APP_ADDRESS: app:8000
+      RATE_PAGES: ${RATE_PAGES:-5r/s}
+      BURST_PAGES: ${BURST_PAGES:-20}
+      RATE_FILES: ${RATE_FILES:-30r/s}
+      BURST_FILES: ${BURST_FILES:-60}
+      RATE_WRITES: ${RATE_WRITES:-30r/m}
+      BURST_WRITES: ${BURST_WRITES:-10}
+      RATE_SIGN_IN: ${RATE_SIGN_IN:-10r/m}
+      BURST_SIGN_IN: ${BURST_SIGN_IN:-5}
+      MAX_CONNECTIONS: ${MAX_CONNECTIONS:-20}
+      MAX_BODY: ${MAX_BODY:-2m}
+      # Address range of a load balancer in front, for example 10.0.0.0/16.
+      REAL_IP_FROM: ${REAL_IP_FROM:-127.0.0.1}
+      # With TLS ending in front of nginx: $$http_x_forwarded_proto
+      FORWARDED_PROTO: ${FORWARDED_PROTO:-$$scheme}
+
+volumes:
+  data:

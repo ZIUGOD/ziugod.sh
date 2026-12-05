@@ -44,6 +44,23 @@ If you later need several instances or managed backups, move to PostgreSQL on RD
 10. **Back up** `/data/db.sqlite3` regularly (EBS snapshots, or `sqlite3 db.sqlite3 ".backup 'file'"` copied to S3).
 11. **Security group:** open 80/443 to the world, keep 8000 closed except from the load balancer, and avoid exposing SSH publicly.
 
+## Rate limits
+
+Three layers, from cheapest to strictest:
+
+| Layer | Where | Stops | Cost |
+| --- | --- | --- | --- |
+| Browser brake | `static/core/js/brake.js` | Double submits and click bursts of honest visitors. Not scripts, bots or the reload key | None on the server |
+| nginx | `deploy/nginx/ziugod.conf.template` | Too many requests or connections from one address, refused with 429 before Python | A little CPU on the same machine |
+| Sign-in limit | `features/security` | Password guessing, on the site and in the admin | A query per sign-in attempt |
+
+`deploy/docker-compose.yml` runs the app and nginx together; its defaults are the limits, each overridable through the environment. **The nginx configuration has not been run yet**: try it before relying on it (`docker compose up --build`, then `docker compose exec nginx nginx -t`).
+
+- **`TRUSTED_PROXIES` must match the setup.** It is the number of proxies in front of the app. Leave it at `0` behind a proxy and every visitor shares one sign-in limit; raise it with no proxy and visitors can forge their address. The compose file sets `1`.
+- **TLS.** nginx here listens in plain HTTP. With a load balancer or CDN ending TLS in front of it, set `REAL_IP_FROM` to its address range and `FORWARDED_PROTO='$http_x_forwarded_proto'`, and do not leave port 80 open to anyone else. Without one, add certificates and a `listen 443 ssl` server to the template.
+- **With a load balancer and no nginx**, the equivalent of layer 2 is AWS WAF rate-based rules, billed separately.
+- None of this stops a large distributed attack; that needs protection at the edge (a CDN or WAF).
+
 ## Local container test
 
 Requires Docker. Run from the repository root:
