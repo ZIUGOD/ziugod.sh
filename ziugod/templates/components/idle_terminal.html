@@ -1,0 +1,8 @@
+{# A terminal that types by itself (static/core/js/effects.js). Hidden from screen readers, and absent without JavaScript. #}
+<div class="fx-idle small" data-fx-idle aria-hidden="true" hidden>
+    <div class="fx-idle-line">
+        {% include "components/prompt.html" with who=user.username path="~" %}
+        <span class="fx-idle-command"></span><span class="fx-idle-cursor">_</span>
+    </div>
+    <div class="fx-idle-output"></div>
+</div>

@@ -51,6 +51,25 @@ The look is dark, phosphor green, with violet, cyan, amber and red as accents. I
 - **Accessible.** Skip link on every page, a single `<main>` landmark, labelled navigation, visible keyboard focus, `prefers-reduced-motion` respected, and decorative glyphs hidden from assistive technology.
 - **Careful with destruction.** The delete button stays disabled for a moment after the page loads, and the page states what will be removed.
 
+## Living terminal
+
+Small things that move by themselves, so the site feels switched on. **They run entirely in the visitor's browser** and add no request, route or database query: they use what the pages already carry.
+
+| Effect | What it does | Switch |
+| --- | --- | --- |
+| `idle_terminal` | A footer terminal types `uptime`, `ls`, `date`, `fortune` and friends, about this page and the notes this browser has seen | `EFFECT_IDLE_TERMINAL` |
+| `heartbeat` | The service dot beats; the footer shows the page load time, or `no network` | `EFFECT_PULSE` |
+| `avatar` | The header image floats, glitches when the home page shows a new note, and turns gray without network | `EFFECT_AVATAR` |
+| `boot` | Note lists load like a boot, once per browser session | `EFFECT_BOOT` |
+| `rain` | The titles this browser has seen fall behind the page | `EFFECT_RAIN` |
+
+- **Not live on purpose:** a note written elsewhere, or the server going down, shows only on the next navigation.
+- **Visitors** switch each one in the `[*] effects` panel in the footer, which also replays the boot. The choice and the remembered titles stay in their browser.
+- **The server** removes one with its switch, all of them with `EFFECTS_ENABLED=false`, or only the panel with `EFFECTS_PANEL=false`.
+- **Calm by rule:** pages with an editor stay still, effects start off when the system asks for reduced motion, loops rest in hidden tabs, and the decoration is hidden from screen readers.
+
+Speeds, phrases, glyphs and rain visibility are in `ziugod/core/config.py` (and `.env.example`).
+
 ## Markdown
 
 Note content, titles and statuses are stored as plain text and rendered on read.

@@ -1,10 +1,12 @@
-"""Expose site-wide values from `core.config` to every template as `site`."""
+"""Expose values from `core.config` to every template as `site` and `effects`."""
 
 from core import config
+from core.effects import page_effects
 
 
 def site(request):
     return {
+        "effects": page_effects(request),
         "site": {
             "name": config.SITE_NAME,
             "tagline": config.SITE_TAGLINE,
@@ -19,5 +21,5 @@ def site(request):
             "author_link_label": config.AUTHOR_LINK_LABEL,
             "delete_confirm_delay_ms": config.DELETE_CONFIRM_DELAY_MS,
             "status_max_length": config.STATUS_MAX_LENGTH,
-        }
+        },
     }

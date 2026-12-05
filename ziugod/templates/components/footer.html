@@ -1,4 +1,7 @@
 <footer class="site-footer container font-monospace mt-auto">
+    {% if effects.idle %}
+        {% include "components/idle_terminal.html" %}
+    {% endif %}
     <div class="site-footer-box small text-secondary">
         <div class="flex-fill text-center text-md-start">
             © {% now "Y" %}
@@ -8,9 +11,14 @@
                rel="noopener noreferrer">[source]</a>
         </div>
         <div class="flex-fill text-center">
-            <span class="text-success no-select" aria-hidden="true">●</span>
-            notes.service: <span class="text-success">online</span>
+            <span class="service-dot text-success no-select" aria-hidden="true">●</span>
+            {# "online" is true when the page is served; effects.js only watches the visitor's network. #}
+            notes.service: <span class="text-success" data-fx-status aria-live="polite">online</span>
+            <span class="fx-latency" data-fx-latency aria-hidden="true"></span>
         </div>
+        {% if effects.panel %}
+            {% include "components/effects_panel.html" %}
+        {% endif %}
         <nav class="flex-fill text-center text-md-end" aria-label="External links">
             <a href="{{ site.author_url }}"
                class="link-info text-decoration-none"

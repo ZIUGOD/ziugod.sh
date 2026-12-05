@@ -15,7 +15,7 @@
                 <div class="term-heading">
                     <h1 id="profile-title" class="term-title mb-3">
                         {% include "components/prompt.html" with who=user.username path="~/users/"|add:profile_user.username %}
-                        finger {{ profile_user.username }}
+                        <span data-fx-type>finger {{ profile_user.username }}</span>
                     </h1>
                     <dl class="profile-info small mb-0">
                         <div class="profile-row">

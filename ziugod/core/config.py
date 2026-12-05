@@ -96,6 +96,50 @@ MARKDOWN_MAX_WIKILINKS = _int("MARKDOWN_MAX_WIKILINKS", 200)
 # --- UI behaviour -----------------------------------------------------------
 DELETE_CONFIRM_DELAY_MS = _int("DELETE_CONFIRM_DELAY_MS", 1750)
 
+# --- Living terminal effects --------------------------------------------------
+# Little animations that make the site feel switched on (static/core/js/effects.js).
+# They run entirely in the visitor's browser, on what the pages already carry:
+# no extra request, query or processing on the server.
+# EFFECTS_ENABLED=false removes all of them; each EFFECT_* removes just one.
+# Visitors can also turn each one off in the "effects" panel in the footer.
+# Pages with an editor stay still, and so does a system asking for less motion.
+EFFECTS_ENABLED = _bool("EFFECTS_ENABLED", True)
+EFFECTS_PANEL = _bool("EFFECTS_PANEL", True)
+EFFECT_IDLE_TERMINAL = _bool("EFFECT_IDLE_TERMINAL", True)  # footer types commands
+EFFECT_PULSE = _bool("EFFECT_PULSE", True)  # the service dot beats
+EFFECT_AVATAR = _bool("EFFECT_AVATAR", True)  # header image floats and glitches
+EFFECT_BOOT = _bool("EFFECT_BOOT", True)  # lists "boot" once per browser session
+EFFECT_RAIN = _bool("EFFECT_RAIN", True)  # titles seen so far falling behind
+
+# Notes the browser remembers from the lists it has shown (titles and authors).
+SEEN_NOTES = _int("SEEN_NOTES", 20, minimum=1)
+
+# Idle terminal: time per typed character and rest between two commands.
+IDLE_TERMINAL_TYPING_MS = _int("IDLE_TERMINAL_TYPING_MS", 70, minimum=1)
+IDLE_TERMINAL_PAUSE_MS = _int("IDLE_TERMINAL_PAUSE_MS", 6000, minimum=500)
+# Answers of its "fortune" command, separated by "|".
+IDLE_TERMINAL_PHRASES = [
+    phrase.strip()
+    for phrase in _str(
+        "IDLE_TERMINAL_PHRASES",
+        "a note a day keeps the amnesia away|"
+        "write it down before it garbage collects|"
+        "there is no place like ~/notes|"
+        "sudo remember everything|"
+        "works on my machine",
+    ).split("|")
+    if phrase.strip()
+]
+# Boot: time per typed character and delay between two lines appearing.
+BOOT_TYPING_MS = _int("BOOT_TYPING_MS", 45, minimum=1)
+BOOT_LINE_MS = _int("BOOT_LINE_MS", 90, minimum=1)
+# Rain: how visible (0-100), frames per second, glyph size, and the glyphs used
+# while there are no note titles to spell.
+RAIN_OPACITY_PERCENT = _int("RAIN_OPACITY_PERCENT", 22)
+RAIN_FPS = _int("RAIN_FPS", 14, minimum=1)
+RAIN_FONT_PX = _int("RAIN_FONT_PX", 15, minimum=6)
+RAIN_GLYPHS = _str("RAIN_GLYPHS", "ｱｲｳｴｵｶｷｸｹｺｻｼｽｾｿﾊﾋﾌﾍﾎ0123456789#*=-[]()<>$~")
+
 # --- Seed command defaults (manage.py seed_notes) ---------------------------
 SEED_COUNT = _int("SEED_COUNT", 10_000, minimum=1)
 SEED_USERNAME = _str("SEED_USERNAME", "seed")

@@ -15,9 +15,11 @@
                 <div class="term-heading">
                     <h1 id="notes-title" class="term-title">
                         {% include "components/prompt.html" with who=user.username path="~/notes" %}
-                        ls --sort=time
+                        <span data-fx-type>ls --sort=time</span>
                     </h1>
-                    <div class="small text-secondary">
+                    <div class="small text-secondary"
+                         data-fx-total="{{ paginator.count }}"
+                         data-fx-page="{{ page_obj.number }}">
                         total {{ paginator.count }} · page {{ page_obj.number }}/{{ paginator.num_pages }}
                     </div>
                 </div>

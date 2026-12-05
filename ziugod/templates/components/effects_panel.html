@@ -1,0 +1,39 @@
+{# On/off switches for the effects. Needs JavaScript, which removes "hidden"; the choices stay in this browser. #}
+<details class="fx-panel" data-fx-panel hidden>
+    <summary class="btn btn-sm btn-outline-secondary">[*] effects</summary>
+    <div class="fx-panel-box">
+        <fieldset class="fx-panel-list">
+            <legend class="fx-panel-title">$ effects --list</legend>
+            {% for effect in effects.choices %}
+                <label class="fx-switch">
+                    <input type="checkbox"
+                           class="form-check-input"
+                           data-fx-toggle="{{ effect.name }}" />
+                    <span>
+                        <span class="fx-switch-name">{{ effect.label }}</span>
+                        <span class="fx-switch-help">{{ effect.description }}</span>
+                    </span>
+                </label>
+            {% endfor %}
+        </fieldset>
+        <p class="fx-panel-note" data-fx-note="quiet" hidden>paused on this page: it has an editor</p>
+        <p class="fx-panel-note"
+           data-fx-note="reduced"
+           hidden>your system asks for less motion, so effects start off</p>
+        <div class="fx-panel-actions">
+            <button type="button"
+                    class="btn btn-sm btn-outline-success"
+                    data-fx-action="all-on">all_on</button>
+            <button type="button"
+                    class="btn btn-sm btn-outline-danger"
+                    data-fx-action="all-off">all_off</button>
+            <button type="button"
+                    class="btn btn-sm btn-outline-secondary"
+                    data-fx-action="reset">reset</button>
+            <button type="button"
+                    class="btn btn-sm btn-outline-warning"
+                    data-fx-action="replay"
+                    data-home="{% url 'index' %}">replay_boot</button>
+        </div>
+    </div>
+</details>
