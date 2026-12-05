@@ -1,7 +1,7 @@
 {% load markdown_extras %}
 <ol class="notes-list list-unstyled mb-0" aria-label="Notes archive">
     {% for note in notes %}
-        <li class="note-entry">
+        <li class="note-entry"{% if note.is_private %} data-private{% endif %}>
             <div class="note-index no-select">{{ page_obj.start_index|add:forloop.counter0|stringformat:"02d" }}</div>
             <div class="note-main">
                 <div class="note-heading">
@@ -10,6 +10,7 @@
                        class="note-link text-decoration-none">
                         <span class="note-title md-inline">{{ note.title|markdown_inline }}</span>
                     </a>
+                    {% if note.is_private %}<span class="note-private no-select">PRIVATE</span>{% endif %}
                     {% if note.was_published_recently %}<span class="note-new no-select">NEW</span>{% endif %}
                 </div>
                 <div class="note-meta">

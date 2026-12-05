@@ -2,7 +2,7 @@
 
 A personal notes system with a terminal soul, built with Django and live at [ziugod.site](https://ziugod.site).
 
-Everyone can read. Signed-in users write. Only the author can edit or delete a note. Every screen is a shell session: prompts, window bars, blinking cursors and commands like `ls --sort=time`, `cat note_12.txt` and `rm note_12.txt`.
+Everyone can read public notes. Signed-in users write, and may mark a note private so that only they see it. Only the author can edit or delete a note. Every screen is a shell session: prompts, window bars, blinking cursors and commands like `ls --sort=time`, `cat note_12.txt` and `rm note_12.txt`.
 
 ## What it is
 
@@ -50,6 +50,15 @@ The look is dark, phosphor green, with violet, cyan, amber and red as accents. I
 - **Readable by default.** Note text has the same size and width in the editor and on the page, secondary text uses a muted green tuned for the dark background, and the whole note row is a single click target.
 - **Accessible.** Skip link on every page, a single `<main>` landmark, labelled navigation, visible keyboard focus, `prefers-reduced-motion` respected, and decorative glyphs hidden from assistive technology.
 - **Careful with destruction.** The delete button stays disabled for a moment after the page loads, and the page states what will be removed.
+
+## Private notes
+
+A checkbox on the create and edit pages makes a note private.
+
+- Only its author sees it: it is left out of lists, counts and profiles, its address answers 404 to anyone else, `[[links]]` to it do not resolve for others, and the admin hides it from staff and superusers.
+- The browser does not remember it for the palette or the effects.
+- Public titles are unique across the site, private ones only among their author's notes.
+- **It is not encryption.** Whoever has access to the server or the database file can read it.
 
 ## Reading and writing tools
 

@@ -1,6 +1,7 @@
 // The notes this browser has seen, read from the pages it has shown and kept in
 // localStorage. The command palette searches them and the effects talk about
-// them. Nothing is asked from the server.
+// them. Nothing is asked from the server. Private notes are never kept: another
+// person using this browser must not find them.
 (() => {
     "use strict";
 
@@ -28,7 +29,7 @@
     // Notes in the list on this page (home or a profile).
     function listed(known) {
         const profile = location.pathname.match(/^\/u\/([^/]+)/);
-        return [...document.querySelectorAll(".note-entry")].flatMap((entry) => {
+        return [...document.querySelectorAll(".note-entry:not([data-private])")].flatMap((entry) => {
             const id = noteId(entry.querySelector(".note-link")?.pathname);
             const title = textOf(entry.querySelector(".note-title"));
             const author =
@@ -41,7 +42,7 @@
     // The note being read.
     function opened() {
         const title = textOf(document.querySelector("#note-title .md-inline"));
-        if (!title) {
+        if (!title || document.querySelector(".note-header[data-private]")) {
             return [];
         }
         const author = textOf(document.querySelector(".note-byline")) ?? "";
@@ -61,7 +62,7 @@
         if (home) {
             // Forget deleted notes: missing from the page that should list them.
             const present = new Set(shown.map((note) => note.id));
-            const complete = shown.length >= total;
+            const complete = document.querySelectorAll(".note-entry").length >= total;
             const oldest = Math.min(...shown.map((note) => note.created));
             for (const [id, note] of known) {
                 // Same minute as the oldest one shown: it may be on page 2.
@@ -69,6 +70,13 @@
                     known.delete(id);
                 }
             }
+        }
+        // A note made private since it was seen is forgotten.
+        for (const hidden of document.querySelectorAll(".note-entry[data-private] .note-link")) {
+            known.delete(noteId(hidden.pathname));
+        }
+        if (document.querySelector(".note-header[data-private]")) {
+            known.delete(noteId(location.pathname));
         }
         const current = opened();
         for (const note of [...shown, ...current]) {

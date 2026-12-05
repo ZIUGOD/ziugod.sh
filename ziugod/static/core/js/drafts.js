@@ -11,7 +11,7 @@
         return;
     }
     const PREFIX = "ziugod.draft.";
-    const FIELDS = ["title", "content"];
+    const FIELDS = ["title", "content", "is_private"];
 
     function storage() {
         try {
@@ -59,7 +59,8 @@
     function watch(form) {
         const key = keyFor(form.dataset.draft);
         const fields = FIELDS.map((name) => form.elements[name]).filter(Boolean);
-        const values = () => Object.fromEntries(fields.map((field) => [field.name, field.value]));
+        const valueOf = (field) => (field.type === "checkbox" ? (field.checked ? "on" : "") : field.value);
+        const values = () => Object.fromEntries(fields.map((field) => [field.name, valueOf(field)]));
         const same = (a, b) => fields.every((field) => (a?.[field.name] ?? "") === (b?.[field.name] ?? ""));
         const blank = Object.fromEntries(fields.map((field) => [field.name, ""]));
         // A form sent back with errors shows text that was never saved, so
@@ -124,6 +125,10 @@
             };
             const restore = button("[↺] restore_draft", "btn-outline-warning", () => {
                 for (const field of fields) {
+                    if (field.type === "checkbox") {
+                        field.checked = draft.values[field.name] === "on";
+                        continue;
+                    }
                     field.value = draft.values[field.name] ?? "";
                     // The live editor listens for this and shows the new text.
                     field.dispatchEvent(new CustomEvent("md-editor:set"));

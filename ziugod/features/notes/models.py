@@ -14,15 +14,36 @@ RECENT_DAYS = config.NOTE_RECENT_DAYS
 STATUS_MAX_LENGTH = config.STATUS_MAX_LENGTH
 
 
+# One wording for the form and the database constraints.
+DUPLICATE_TITLE = "Note with this Title already exists."
+
+
+class NoteQuerySet(models.QuerySet):
+    def visible_to(self, user):
+        """Public notes, plus the private ones of `user`. Nobody else, staff
+        and superusers included, sees a private note."""
+        public = models.Q(is_private=False)
+        if user is not None and user.is_authenticated:
+            return self.filter(public | models.Q(author=user))
+        return self.filter(public)
+
+
 class Note(models.Model):
+    objects = NoteQuerySet.as_manager()
+
     title = models.CharField(
         max_length=TITLE_MAX_LENGTH,
-        unique=True,
         help_text=f"Note title (Max. length: {TITLE_MAX_LENGTH})",
     )
 
     content = models.TextField(
         help_text="The content of the note. No max. length",
+    )
+
+    is_private = models.BooleanField(
+        "private",
+        default=False,
+        help_text="Only the author can see a private note.",
     )
 
     created_at = models.DateTimeField(
@@ -47,6 +68,22 @@ class Note(models.Model):
         ordering = ["-created_at", "-pk"]
         indexes = [
             models.Index(fields=["-created_at"], name="notes_created_at_idx"),
+        ]
+        # Public titles are unique across the site; private ones only among
+        # their author's, so nobody learns a hidden title by trying it.
+        constraints = [
+            models.UniqueConstraint(
+                fields=["title"],
+                condition=models.Q(is_private=False),
+                name="notes_public_title_unique",
+                violation_error_message=DUPLICATE_TITLE,
+            ),
+            models.UniqueConstraint(
+                fields=["author", "title"],
+                condition=models.Q(is_private=True),
+                name="notes_private_title_unique",
+                violation_error_message=DUPLICATE_TITLE,
+            ),
         ]
         verbose_name = "Note"
         verbose_name_plural = "Notes"

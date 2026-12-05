@@ -6,6 +6,7 @@ from django.core.paginator import EmptyPage, PageNotAnInteger, Paginator
 from django.db.models import Max
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils.cache import add_never_cache_headers
 from django.views.decorators.http import require_http_methods, require_safe
 
 from core import config
@@ -61,8 +62,9 @@ def index(request):
     # The listing only needs these fields; `content` can be large, so it is
     # deferred to keep the page light (50 rows, 1 query + 1 COUNT).
     notes = (
-        Note.objects.select_related("author")
-        .only("title", "created_at", "author", "author__username")
+        Note.objects.visible_to(request.user)
+        .select_related("author")
+        .only("title", "created_at", "is_private", "author", "author__username")
         .order_by("-created_at", "-pk")
     )
     return render(request, "notes/index.html", _paginate(request, notes))
@@ -82,10 +84,9 @@ def profile(request, username):
     # No Profile row means no status (there is no default value).
     profile_row = getattr(profile_user, "profile", None)
 
-    notes = (
-        Note.objects.filter(author=profile_user)
-        .only("title", "created_at", "author")
-        .order_by("-created_at", "-pk")
+    visible = Note.objects.visible_to(request.user).filter(author=profile_user)
+    notes = visible.only("title", "created_at", "is_private", "author").order_by(
+        "-created_at", "-pk"
     )
     context = _paginate(request, notes)
     context.update(
@@ -93,9 +94,7 @@ def profile(request, username):
             "profile_user": profile_user,
             "status": profile_row.status if profile_row else None,
             "status_updated_at": profile_row.updated_at if profile_row else None,
-            "last_note_at": Note.objects.filter(author=profile_user).aggregate(
-                last=Max("created_at")
-            )["last"],
+            "last_note_at": visible.aggregate(last=Max("created_at"))["last"],
             "is_own_profile": request.user.pk == profile_user.pk,
         }
     )
@@ -138,12 +137,10 @@ def edit_status(request):
 @require_http_methods(["GET", "HEAD", "POST"])
 def create_note(request):
     if request.method == "POST":
-        form = NoteForm(request.POST)
+        form = NoteForm(request.POST, instance=Note(author=request.user))
 
         if form.is_valid():
-            note = form.save(commit=False)
-            note.author = request.user
-            note.save()
+            note = form.save()
 
             return _saved(redirect("read_note", note_pk=note.pk), "new")
     else:
@@ -154,17 +151,23 @@ def create_note(request):
 
 @require_safe
 def read_note(request, note_pk):
-    note = get_object_or_404(Note.objects.select_related("author"), pk=note_pk)
+    # A private note of someone else answers 404, as if it did not exist.
+    note = get_object_or_404(
+        Note.objects.visible_to(request.user).select_related("author"), pk=note_pk
+    )
     context = {
         "note": note,
         "is_author": request.user == note.author,
     }
-    return render(request, "notes/read_note.html", context)
+    response = render(request, "notes/read_note.html", context)
+    if note.is_private:
+        add_never_cache_headers(response)
+    return response
 
 
 def _get_owned_note_or_403(request, note_pk):
     """Return the note if the current user is its author, else raise 403."""
-    note = get_object_or_404(Note, pk=note_pk)
+    note = get_object_or_404(Note.objects.visible_to(request.user), pk=note_pk)
 
     if note.author_id != request.user.pk:  # type: ignore[attr-defined]
         raise PermissionDenied("You are not the author of this note.")

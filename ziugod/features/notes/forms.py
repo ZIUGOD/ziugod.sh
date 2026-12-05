@@ -2,14 +2,15 @@ from django import forms  # type: ignore[import]
 
 from core import config
 
-from .models import STATUS_MAX_LENGTH, Note
+from .models import DUPLICATE_TITLE, STATUS_MAX_LENGTH, Note
 
 
 class NoteForm(forms.ModelForm):
     class Meta:
         model = Note
-        fields = ["title", "content"]
+        fields = ["title", "content", "is_private"]
         widgets = {
+            "is_private": forms.CheckboxInput(attrs={"class": "form-check-input"}),
             # "data-md-editor" fields are upgraded to the live Markdown editor by
             # static/core/js/editor.js; "inline" means a single formatted line.
             "title": forms.TextInput(
@@ -31,6 +32,16 @@ class NoteForm(forms.ModelForm):
                 }
             ),
         }
+
+    def clean_title(self):
+        """The title must be new among the notes the author can see. Private
+        notes of other people are left out, so they are never revealed."""
+        title = self.cleaned_data["title"]
+        author = self.instance.author if self.instance.author_id else None
+        others = Note.objects.visible_to(author).exclude(pk=self.instance.pk)
+        if others.filter(title=title).exists():
+            raise forms.ValidationError(DUPLICATE_TITLE)
+        return title
 
 
 class StatusForm(forms.Form):

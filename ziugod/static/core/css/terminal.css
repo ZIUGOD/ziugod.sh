@@ -268,3 +268,14 @@ a.term-user:hover {
         transition: none;
     }
 }
+
+/* Badge of a note only its author can see. */
+
+.note-private {
+    padding: 0.05rem 0.35rem;
+    border: 0.0625rem solid rgba(var(--terminal-red-rgb), 0.45);
+    border-radius: 0.3rem;
+    color: var(--terminal-red);
+    font-size: 0.65rem;
+    font-weight: 700;
+}

@@ -36,6 +36,13 @@
                         {{ form.content }}
                         {{ form.content.errors }}
                     </div>
+                    <div class="term-field form-check">
+                        {{ form.is_private }}
+                        <label for="{{ form.is_private.id_for_label }}" class="form-check-label">
+                            private — only you can see this note
+                        </label>
+                        {{ form.is_private.errors }}
+                    </div>
                     {{ form.non_field_errors }}
                     <div class="term-actions">
                         <button type="submit" class="btn btn-sm btn-outline-success">[+] save_note</button>

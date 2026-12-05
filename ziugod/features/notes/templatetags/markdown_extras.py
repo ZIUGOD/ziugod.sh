@@ -24,29 +24,33 @@ from ..models import Note
 register = template.Library()
 
 
-def _resolve_titles(titles: list[str]) -> dict[str, str]:
+def _resolve_titles(titles: list[str], viewer=None) -> dict[str, str]:
     """Find the notes named by [[wikilinks]], with one query for all of them."""
     query = Q()
     for title in titles:
         query |= Q(title__iexact=title)
     urls: dict[str, str] = {}
-    for title, pk in Note.objects.filter(query).values_list("title", "pk"):
+    # The viewer's own private notes come last, so a public namesake wins.
+    found = Note.objects.visible_to(viewer).filter(query).order_by("is_private")
+    for title, pk in found.values_list("title", "pk"):
         url = reverse("read_note", args=[pk])
-        urls[title] = url  # exact case wins
+        urls.setdefault(title, url)  # exact case wins
         urls.setdefault(title.casefold(), url)
     return urls
 
 
-def _render(value) -> str:
+def _render(value, viewer=None) -> str:
     # Safe because the renderer escapes raw HTML (see core/markdown/renderer.py).
-    return render_markdown(value or "", resolve_titles=_resolve_titles)
+    return render_markdown(
+        value or "", resolve_titles=lambda titles: _resolve_titles(titles, viewer)
+    )
 
 
 @register.filter(name="markdown", is_safe=True)
-def markdown_filter(value):
+def markdown_filter(value, viewer=None):
     if not config.MARKDOWN_ENABLED:
         return linebreaksbr(value or "")
-    return mark_safe(_render(value))
+    return mark_safe(_render(value, viewer))
 
 
 @register.filter(name="markdown_excerpt", is_safe=True)
