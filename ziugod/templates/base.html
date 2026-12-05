@@ -20,6 +20,9 @@
         <link rel="stylesheet" href="{% static 'core/css/markdown.css' %}" />
         <link rel="stylesheet" href="{% static 'core/css/tools.css' %}" />
         {{ tools|json_script:"tool-settings" }}
+        {% if tools.brake %}
+            <script src="{% static 'core/js/brake.js' %}" defer></script>
+        {% endif %}
         <script src="{% static 'core/js/memory.js' %}" defer></script>
         <script src="{% static 'core/js/palette.js' %}" defer></script>
         <script src="{% static 'core/js/drafts.js' %}" defer></script>

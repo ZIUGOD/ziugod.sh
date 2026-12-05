@@ -15,6 +15,7 @@ from features.notes.models import Note
 
 STATIC = settings.BASE_DIR / "static"
 SCRIPTS = (
+    "core/js/brake.js",
     "core/js/memory.js",
     "core/js/palette.js",
     "core/js/drafts.js",
@@ -68,6 +69,19 @@ class ToolsTests(TestCase):
 
         self.assertNotContains(response, "data-palette-open")
         self.assertFalse(tool_settings(response)["palette"])
+
+    def test_brake_settings_and_switch(self):
+        response = self.client.get(reverse("index"))
+        self.assertContains(response, "core/js/brake.js")
+        self.assertEqual(
+            tool_settings(response)["brake"]["windowMs"],
+            config.BRAKE_WINDOW_SECONDS * 1000,
+        )
+
+        with mock.patch.object(config, "BRAKE_ENABLED", False):
+            response = self.client.get(reverse("index"))
+        self.assertNotContains(response, "core/js/brake.js")
+        self.assertIsNone(tool_settings(response)["brake"])
 
     def test_forms_are_marked_for_drafts(self):
         self.client.force_login(self.user)

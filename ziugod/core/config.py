@@ -121,6 +121,16 @@ PALETTE_MAX_RESULTS = _int("PALETTE_MAX_RESULTS", 30, minimum=1)
 # for the palette and the effects.
 SEEN_NOTES = _int("SEEN_NOTES", 100, minimum=1)
 
+# --- Request brake ------------------------------------------------------------
+# Layer 1, in the visitor's browser (static/core/js/brake.js): no server cost,
+# and no protection against scripts or bots (see the login limits below and
+# deploy/nginx for those).
+BRAKE_ENABLED = _bool("BRAKE_ENABLED", True)
+BRAKE_REPEAT_MS = _int("BRAKE_REPEAT_MS", 2000)  # same link again: ignored
+BRAKE_MAX_ACTIONS = _int("BRAKE_MAX_ACTIONS", 15, minimum=1)  # clicks and submits
+BRAKE_WINDOW_SECONDS = _int("BRAKE_WINDOW_SECONDS", 10, minimum=1)  # ... within this
+BRAKE_FORM_WAIT_MS = _int("BRAKE_FORM_WAIT_MS", 10_000)  # before sending a form again
+
 # --- Living terminal effects --------------------------------------------------
 # Little animations that make the site feel switched on (static/core/js/effects.js).
 # They run entirely in the visitor's browser, on what the pages already carry:

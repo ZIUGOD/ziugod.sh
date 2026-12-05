@@ -12,6 +12,17 @@ from core import config
 SAVED_COOKIE = "ziugod_saved"
 
 
+def _brake() -> dict | None:
+    if not config.BRAKE_ENABLED:
+        return None
+    return {
+        "repeatMs": config.BRAKE_REPEAT_MS,
+        "maxActions": config.BRAKE_MAX_ACTIONS,
+        "windowMs": config.BRAKE_WINDOW_SECONDS * 1000,
+        "formWaitMs": config.BRAKE_FORM_WAIT_MS,
+    }
+
+
 def page_tools(request) -> dict:
     """Settings handed to the scripts through json_script. No database query."""
     user = getattr(request, "user", None)
@@ -30,6 +41,7 @@ def page_tools(request) -> dict:
         "source": config.SOURCE_URL,
     }
     return {
+        "brake": _brake(),
         "palette": config.PALETTE_ENABLED,
         "maxResults": config.PALETTE_MAX_RESULTS,
         "seenNotes": config.SEEN_NOTES,

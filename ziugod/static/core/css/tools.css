@@ -172,3 +172,24 @@
     white-space: nowrap;
     pointer-events: none;
 }
+
+/* Request brake */
+
+.brake-note {
+    position: fixed;
+    bottom: 1rem;
+    left: 50%;
+    z-index: 50;
+    max-width: 92vw;
+    padding: 0.5rem 0.85rem;
+    transform: translateX(-50%);
+    border: 0.0625rem solid rgba(var(--terminal-amber-rgb), 0.55);
+    border-radius: 0.45rem;
+    background: var(--terminal-surface);
+    color: var(--terminal-amber);
+}
+
+form[aria-busy="true"] [type="submit"] {
+    cursor: progress;
+    opacity: 0.6;
+}

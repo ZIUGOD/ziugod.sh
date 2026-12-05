@@ -13,7 +13,8 @@
     // "Edição" is found by "edicao".
     const folded = (text) => text.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
 
-    const go = (url) => () => window.location.assign(url);
+    // Held back, like a clicked link, after a burst of requests (brake.js).
+    const go = (url) => () => (window.requestBrake?.allow() ?? true) && window.location.assign(url);
 
     function commands() {
         const list = [{ label: "cd ~/notes", hint: "home", run: go(settings.urls.home) }];
