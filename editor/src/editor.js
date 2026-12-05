@@ -12,7 +12,7 @@
 // The decoration rules live in decorations.js and the shortcuts in commands.js
 // (both free of DOM code and tested in Node).
 
-import { closeBrackets, closeBracketsKeymap } from "@codemirror/autocomplete";
+import { autocompletion, closeBrackets, closeBracketsKeymap } from "@codemirror/autocomplete";
 import { defaultKeymap, history, historyKeymap } from "@codemirror/commands";
 import { indentUnit, syntaxHighlighting, syntaxTree } from "@codemirror/language";
 import { Compartment, EditorState, Prec, StateField } from "@codemirror/state";
@@ -31,6 +31,7 @@ import {
 } from "./commands.js";
 import { computeBlocks, computeDecorations, focusState, imagesEnabled, setFocus } from "./decorations.js";
 import { markdownSupport } from "./syntax.js";
+import { tagCompletions } from "./tags.js";
 
 const SOURCE_MODE_KEY = "ziugod.editor.source";
 
@@ -116,6 +117,12 @@ function savePreference(value) {
     } catch {
         // Private mode or storage disabled: the choice just is not remembered.
     }
+}
+
+// The tags already in use, sent along with the page of the note forms.
+function tagNames() {
+    const source = document.getElementById("tag-suggestions");
+    return source ? JSON.parse(source.textContent) : [];
 }
 
 // Word count and the "source mode" switch under the content editor.
@@ -215,6 +222,11 @@ function mount(field) {
             }
         }),
     ];
+
+    const tags = inline ? [] : tagNames();
+    if (tags.length) {
+        extensions.push(autocompletion({ override: [tagCompletions(tags)], icons: false }));
+    }
 
     if (inline) {
         // Enter submits the form, as in the input this replaces.

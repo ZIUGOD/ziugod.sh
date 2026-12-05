@@ -122,6 +122,16 @@ function isRealLink(state, node, labels) {
     return labels().has(normalizeLabel(key));
 }
 
+// A link cannot hold a tag: the page shows plain text there.
+function insideLink(state, node, labels) {
+    for (let parent = node.parent; parent; parent = parent.parent) {
+        if (parent.name === "Image" || (parent.name === "Link" && isRealLink(state, parent, labels))) {
+            return true;
+        }
+    }
+    return false;
+}
+
 // Lines inside a multi-line "%%" ... "%%" comment (outside code blocks). As on
 // the page, a comment only counts once a later line ends with "%%".
 function commentLines(state) {
@@ -456,6 +466,13 @@ export function computeDecorations(state, ranges) {
                     return false;
                 }
 
+                if (name === "Hashtag") {
+                    if (!insideLink(state, node.node, labels)) {
+                        mark(node.from, node.to, "cm-md-tag");
+                    }
+                    return;
+                }
+
                 if (name === "ObsidianComment") {
                     mark(node.from, node.to, "cm-md-comment");
                     return false;
@@ -617,6 +634,7 @@ const SEGMENT_TAGS = {
     Link: ["span", "cm-md-link"],
     URL: ["span", "cm-md-link"],
     WikiLink: ["span", "cm-md-wikilink"],
+    Hashtag: ["span", "cm-md-tag"],
     FootnoteRef: ["sup", "cm-md-footnote"],
     ...Object.fromEntries(HTML_TAGS.map((tag) => [`Html_${tag}`, [tag]])),
 };

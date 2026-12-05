@@ -113,6 +113,37 @@ const WikiLink = {
     ],
 };
 
+// #tags: the rules of ziugod/core/markdown/tags.py, tested against the same cases
+// (test/tag-cases.json). Keep TAG_MAX_LENGTH in sync (a server test compares).
+export const TAG_MAX_LENGTH = 64;
+const HASH = 35;
+// A character of a tag name: letters, digits, "_", "-" and combining accents.
+export const TAG_CHARS = "\\p{L}\\p{N}_\\u0300-\\u036f-";
+const TAG = new RegExp(`^#([${TAG_CHARS}]+(?:/[${TAG_CHARS}]+)*)`, "u");
+
+const Hashtag = {
+    defineNodes: ["Hashtag"],
+    parseInline: [
+        {
+            name: "Hashtag",
+            parse(cx, next, pos) {
+                if (next !== HASH || (pos > cx.offset && !/\s/.test(cx.slice(pos - 1, pos)))) {
+                    return -1;
+                }
+                const match = TAG.exec(cx.slice(pos, cx.end));
+                if (!match) {
+                    return -1;
+                }
+                const name = match[1].normalize("NFC");
+                if ([...name].length > TAG_MAX_LENGTH || !/\p{L}/u.test(name)) {
+                    return -1;
+                }
+                return cx.addElement(cx.elt("Hashtag", pos, pos + match[0].length));
+            },
+        },
+    ],
+};
+
 // The bare HTML tags the page accepts, plus <summary>. Keep in sync with
 // HTML_TAGS in ziugod/core/markdown/extras.py (a server test compares the two).
 export const HTML_TAGS = ["u", "kbd", "mark", "small", "sup", "sub"];
@@ -295,6 +326,7 @@ export function markdownSupport({ inline = false } = {}) {
             Footnote,
             MathSyntax,
             HtmlTags,
+            Hashtag,
             // The page never treats raw HTML as a block, so neither does the editor.
             { remove: ["HTMLBlock"] },
         ],

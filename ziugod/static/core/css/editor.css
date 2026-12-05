@@ -245,6 +245,48 @@
     opacity: 0.65;
 }
 
+.md-editor .cm-md-tag {
+    padding: 0.05rem 0.2rem;
+    border-radius: 1rem;
+    background: rgba(var(--terminal-purple-rgb), 0.16);
+    box-shadow: inset 0 0 0 0.0625rem rgba(var(--terminal-purple-soft-rgb), 0.45);
+    color: var(--terminal-purple-soft);
+}
+
+.md-editor .cm-md-comment-line .cm-md-tag {
+    background: none;
+    box-shadow: none;
+    color: inherit;
+}
+
+/* Tag suggestions */
+
+.md-editor .cm-tooltip.cm-tooltip-autocomplete {
+    overflow: hidden;
+    border: 0.0625rem solid rgba(var(--terminal-green-rgb), 0.55);
+    border-radius: 0.45rem;
+    background: var(--terminal-surface);
+    color: var(--terminal-text);
+}
+
+.md-editor .cm-tooltip.cm-tooltip-autocomplete>ul {
+    font-family: inherit;
+}
+
+.md-editor .cm-tooltip.cm-tooltip-autocomplete>ul>li {
+    padding: 0.2rem 0.6rem;
+}
+
+.md-editor .cm-tooltip.cm-tooltip-autocomplete>ul>li[aria-selected] {
+    background: rgba(var(--terminal-purple-rgb), 0.45);
+    color: var(--terminal-strong);
+}
+
+.md-editor .cm-completionMatchedText {
+    color: var(--terminal-green);
+    text-decoration: none;
+}
+
 /* Quotes: full border drawn line by line, never a bar down one side. */
 
 .md-editor .cm-md-quote {
