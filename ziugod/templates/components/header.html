@@ -48,6 +48,7 @@
                 </div>
                 <div class="site-actions">
                     <a href="{% url 'create_note' %}" class="btn btn-sm btn-outline-success">[+] new_note</a>
+                    <a href="{% url 'vault' %}" class="btn btn-sm btn-outline-secondary">[#] vault</a>
                     {% if user.is_staff %}
                         <a href="{% url 'admin:index' %}"
                            class="btn btn-sm btn-outline-warning admin-console-link"

@@ -6,7 +6,7 @@
 {% endblock %}
 {% block scripts %}
     {{ block.super }}
-    <script src="{% static 'core/js/editor.js' %}" defer></script>
+    <script src="{% static 'core/js/editor.js' %}" nonce="{{ csp_nonce }}" defer></script>
 {% endblock %}
 {% block main %}
     <section class="container font-monospace" aria-labelledby="edit-status-title">

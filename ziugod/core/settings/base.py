@@ -1,6 +1,6 @@
 """Shared Django settings."""
 
-from core import config
+from core import config, csp
 
 BASE_DIR = config.BASE_DIR
 
@@ -19,6 +19,7 @@ INSTALLED_APPS = [
     "django.contrib.staticfiles",
     "features.notes",
     "features.security",
+    "features.vault",
 ]
 
 MIDDLEWARE = [
@@ -26,10 +27,12 @@ MIDDLEWARE = [
     # and the HTTPS redirect (see core/middleware.py).
     "core.middleware.HealthCheckMiddleware",
     "django.middleware.security.SecurityMiddleware",
+    "django.middleware.csp.ContentSecurityPolicyMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "features.vault.middleware.VaultMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     "features.security.middleware.LoginThrottleMiddleware",
@@ -46,6 +49,7 @@ TEMPLATES = [
             "context_processors": [
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
+                "django.template.context_processors.csp",
                 "django.contrib.messages.context_processors.messages",
                 "core.context_processors.site",
             ],
@@ -59,8 +63,19 @@ DATABASES = {
     "default": {
         "ENGINE": "django.db.backends.sqlite3",
         "NAME": config.DATABASE_PATH,
+        # Deleted data is overwritten with zeros, so text that was replaced (or
+        # encrypted) does not stay readable inside the file.
+        "OPTIONS": {"init_command": "PRAGMA secure_delete=ON;"},
     }
 }
+
+_CSP = csp.policy(
+    templates=BASE_DIR / "templates",
+    note_images=config.MARKDOWN_IMAGES,
+    avatar_url=config.SITE_AVATAR_URL,
+)
+SECURE_CSP = _CSP if config.CSP_ENABLED and not config.CSP_REPORT_ONLY else {}
+SECURE_CSP_REPORT_ONLY = _CSP if config.CSP_ENABLED and config.CSP_REPORT_ONLY else {}
 
 PASSWORD_RESET_TIMEOUT = config.PASSWORD_RESET_TIMEOUT
 
@@ -70,6 +85,17 @@ AUTH_PASSWORD_VALIDATORS = [
     },
     {
         "NAME": "django.contrib.auth.password_validation.MinimumLengthValidator",
+        "OPTIONS": {"min_length": config.PASSWORD_MIN_LENGTH},
+    },
+    {
+        "NAME": "core.passwords.ComplexityValidator",
+        "OPTIONS": {
+            "lowercase": config.PASSWORD_MIN_LOWERCASE,
+            "uppercase": config.PASSWORD_MIN_UPPERCASE,
+            "digits": config.PASSWORD_MIN_DIGITS,
+            "symbols": config.PASSWORD_MIN_SYMBOLS,
+            "unique": config.PASSWORD_MIN_UNIQUE,
+        },
     },
     {
         "NAME": "django.contrib.auth.password_validation.CommonPasswordValidator",

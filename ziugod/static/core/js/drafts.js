@@ -1,7 +1,8 @@
 // Drafts: what is typed in the note forms is kept in this browser until the
 // server confirms it saved the note (a short-lived cookie set by the redirect).
 // A draft found later is offered, never applied on its own. Logging out erases
-// them all. Nothing is sent anywhere.
+// them all. Private notes get no draft: the server stores them encrypted, and
+// the browser's storage would keep them readable. Nothing is sent anywhere.
 (() => {
     "use strict";
 
@@ -44,7 +45,9 @@
         }
         const oldest = Date.now() - settings.draftMaxAgeDays * 86400000;
         for (const key of Object.keys(store).filter((name) => name.startsWith(PREFIX))) {
-            if (!(read(key)?.at >= oldest)) {
+            const draft = read(key);
+            // Drafts of private notes kept by an earlier version go too.
+            if (!(draft?.at >= oldest) || draft.values?.is_private === "on") {
                 store.removeItem(key);
             }
         }
@@ -77,6 +80,14 @@
         const time = (at) => new Date(at).toLocaleString();
 
         function save() {
+            if (form.elements.is_private?.checked) {
+                store.removeItem(key);
+                waiting = null;
+                last = null;
+                note.classList.remove("is-offer");
+                note.textContent = "private note: no draft is kept in this browser";
+                return;
+            }
             if (waiting) {
                 return; // never overwrite a draft still being offered
             }
@@ -143,7 +154,9 @@
             note.replaceChildren(text, restore, discard);
         }
 
-        const draft = read(key);
+        form.elements.is_private?.addEventListener("change", save);
+
+        const draft = form.elements.is_private?.checked ? null : read(key);
         if (draft?.values && !same(draft.values, values())) {
             offer(draft);
         } else if (draft && !rejected) {

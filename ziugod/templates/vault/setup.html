@@ -1,0 +1,38 @@
+{% extends "vault/page.html" %}
+{% block command %}vault/setup{% endblock %}
+{% block heading %}vault --init{% endblock %}
+{% block body %}
+    {% if assigned %}
+        <p class="text-warning" role="alert">
+            Somebody else chose your current password. Choose your own first, or they
+            could open your vault.
+        </p>
+        <div class="term-actions">
+            <a href="{% url 'password_change' %}"
+               class="btn btn-sm btn-outline-success">[~] passwd</a>
+            <a href="{% url 'index' %}" class="btn btn-sm btn-outline-secondary">[&lt;] later</a>
+        </div>
+    {% else %}
+        <p class="small text-secondary">
+            Your private notes will be encrypted with a key locked by your password.
+            Next you get a recovery code, shown only once.
+        </p>
+        {% if readable %}
+            <p class="small text-warning">
+                {{ readable }} private note{{ readable|pluralize }} of yours will be encrypted now.
+            </p>
+        {% endif %}
+        <p class="small text-warning mb-4">
+            If anyone else knows your password, <a href="{% url 'password_change' %}">change it</a> first.
+        </p>
+        <form method="post">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ next }}" />
+            {% include "vault/fields.html" %}
+            <div class="term-actions">
+                <button type="submit" class="btn btn-sm btn-outline-success">[+] create_vault</button>
+                <a href="{% url 'index' %}" class="btn btn-sm btn-outline-secondary">[&lt;] later</a>
+            </div>
+        </form>
+    {% endif %}
+{% endblock %}

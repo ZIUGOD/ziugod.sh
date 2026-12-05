@@ -44,6 +44,35 @@ If you later need several instances or managed backups, move to PostgreSQL on RD
 10. **Back up** `/data/db.sqlite3` regularly (EBS snapshots, or `sqlite3 db.sqlite3 ".backup 'file'"` copied to S3).
 11. **Security group:** open 80/443 to the world, keep 8000 closed except from the load balancer, and avoid exposing SSH publicly.
 
+## Private notes
+
+Titles and texts of private notes are stored encrypted (AES-256-GCM). Each user has a random key, kept in the database only locked: by their password and by a recovery code, both through scrypt. After sign-in the open key goes to that browser in a cookie, encrypted with `SECRET_KEY` and a value held in the session.
+
+| Who | Can read private notes? |
+| --- | --- |
+| The author, signed in with their password | Yes |
+| Anyone with the database or a backup | No, unless they guess the author's password |
+| An administrator, even after resetting the password | No |
+| Whoever controls the server **and changes the code** | Yes, by capturing passwords or keys in use. This is not end-to-end encryption |
+
+- **Before updating, back up the database.** Migrations `notes 0010` and `vault 0001` are needed.
+- **HTTPS is required**: the password and the key cookie travel with each request.
+- **Setting up.** Each author creates a vault (the "vault" button) and writes down the recovery code shown once. Their older private notes are encrypted then. **Backups made before that still hold them in plain text.**
+- **Accounts you create.** A password set in the admin cannot protect a vault: the user changes it first.
+- **A lost password and recovery code mean lost private notes.** A reset in the admin keeps them locked until the recovery code is used. So does `manage.py changepassword`.
+- **What stays visible** in the database: author, dates, the approximate size and the number of private notes. They have no tags there, and `[[links]]` pointing at them do not resolve.
+- **Memory.** Each sign-in takes about 32 MiB for a fraction of a second (`NOTES_KDF_LOG2_N`).
+- Changing `SECRET_KEY` only signs everybody out; no note is lost.
+
+## Content-Security-Policy
+
+Django sends the header built in `core/csp.py`: scripts only from the site
+itself, no framing, forms only to the site. A proxy or load balancer in front
+must pass it through, not replace it. If a change to the templates or scripts is
+blocked, the browser console says which rule did it; `CSP_REPORT_ONLY=true`
+reports without blocking. A new outside style sheet or script has to be added to
+that file.
+
 ## Rate limits
 
 Three layers, from cheapest to strictest:

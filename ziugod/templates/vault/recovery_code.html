@@ -1,0 +1,16 @@
+{% extends "vault/page.html" %}
+{% block command %}vault/recovery-code{% endblock %}
+{% block heading %}cat recovery_code{% endblock %}
+{% block body %}
+    <p class="text-warning" role="alert">
+        Write this down now. It is not stored anywhere and will not be shown again.
+    </p>
+    <p class="h5 text-break user-select-all my-4"><code id="recovery-code">{{ code }}</code></p>
+    <p class="small text-secondary mb-4">
+        It is the only way back to your private notes if you forget your password or
+        somebody resets it. Keep it away from this computer.
+    </p>
+    <div class="term-actions">
+        <a href="{{ next }}" class="btn btn-sm btn-outline-success">[x] i_saved_it</a>
+    </div>
+{% endblock %}

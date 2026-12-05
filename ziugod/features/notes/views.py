@@ -7,11 +7,16 @@ from django.db.models import Max
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.cache import add_never_cache_headers
+from django.views.decorators.cache import never_cache
+from django.views.decorators.debug import sensitive_post_parameters, sensitive_variables
 from django.views.decorators.http import require_http_methods, require_safe
 
 from core import config
 from core.markdown.tags import tag_key
 from core.tools import SAVED_COOKIE
+from features.vault.keys import current_key
+from features.vault.notes import open_note, store_note
+from features.vault.views import with_next
 
 from .forms import NoteForm, StatusForm
 from .models import Note, Profile, tag_counts
@@ -64,9 +69,35 @@ def _listing(user):
     return (
         Note.objects.visible_to(user)
         .select_related("author")
-        .only("title", "created_at", "is_private", "author", "author__username")
+        .only(
+            "title",
+            "title_cipher",
+            "created_at",
+            "is_private",
+            "author",
+            "author__username",
+        )
         .order_by("-created_at", "-pk")
     )
+
+
+def _render_list(request, template: str, context: dict):
+    """A page listing notes. Private titles are opened for their author (or
+    shown as locked), and a page showing any is not kept in caches."""
+    page = context["page_obj"]
+    page.object_list = list(page.object_list)
+    for note in page.object_list:
+        if note.sealed:
+            open_note(note, current_key(request), content=False)
+    response = render(request, template, context)
+    if any(note.is_private for note in page.object_list):
+        add_never_cache_headers(response)
+    return response
+
+
+def _locked(request):
+    """Send the author to unlock their vault, then back here."""
+    return redirect(with_next("vault_unlock", request.get_full_path()))
 
 
 def _tag_suggestions(user):
@@ -82,7 +113,7 @@ def index(request):
     if config.TAG_CLOUD_ENABLED:
         tags = tag_counts(request.user, config.TAG_CLOUD_SIZE)
         context["tags"] = sorted(tags, key=lambda tag: tag["name"])
-    return render(request, "notes/index.html", context)
+    return _render_list(request, "notes/index.html", context)
 
 
 @require_safe
@@ -94,7 +125,7 @@ def tag(request, name):
         raise Http404("Not a tag.")
     context = _paginate(request, _listing(request.user).filter(tags__name=key))
     context["tag"] = key
-    return render(request, "notes/tag.html", context)
+    return _render_list(request, "notes/tag.html", context)
 
 
 @require_safe
@@ -112,9 +143,9 @@ def profile(request, username):
     profile_row = getattr(profile_user, "profile", None)
 
     visible = Note.objects.visible_to(request.user).filter(author=profile_user)
-    notes = visible.only("title", "created_at", "is_private", "author").order_by(
-        "-created_at", "-pk"
-    )
+    notes = visible.only(
+        "title", "title_cipher", "created_at", "is_private", "author"
+    ).order_by("-created_at", "-pk")
     context = _paginate(request, notes)
     context.update(
         {
@@ -125,7 +156,7 @@ def profile(request, username):
             "is_own_profile": request.user.pk == profile_user.pk,
         }
     )
-    return render(request, "notes/profile.html", context)
+    return _render_list(request, "notes/profile.html", context)
 
 
 @login_required
@@ -161,13 +192,17 @@ def edit_status(request):
 
 
 @login_required
+@never_cache
+@sensitive_post_parameters("title", "content")
 @require_http_methods(["GET", "HEAD", "POST"])
+@sensitive_variables()
 def create_note(request):
     if request.method == "POST":
-        form = NoteForm(request.POST, instance=Note(author=request.user))
+        key = current_key(request)
+        form = NoteForm(request.POST, instance=Note(author=request.user), key=key)
 
         if form.is_valid():
-            note = form.save()
+            note = store_note(form.save(commit=False), key)
 
             return _saved(redirect("read_note", note_pk=note.pk), "new")
     else:
@@ -183,6 +218,8 @@ def read_note(request, note_pk):
     note = get_object_or_404(
         Note.objects.visible_to(request.user).select_related("author"), pk=note_pk
     )
+    if note.sealed and not open_note(note, current_key(request)):
+        return _locked(request)
     context = {
         "note": note,
         "is_author": request.user == note.author,
@@ -204,19 +241,26 @@ def _get_owned_note_or_403(request, note_pk):
 
 
 @login_required
+@never_cache
+@sensitive_post_parameters("title", "content")
 @require_http_methods(["GET", "HEAD", "POST"])
+@sensitive_variables()
 def update_note(request, note_pk):
     note = _get_owned_note_or_403(request, note_pk)
+    key = current_key(request)
+    # Editing an encrypted note, or making it public, needs it open.
+    if note.sealed and not open_note(note, key):
+        return _locked(request)
 
     if request.method == "POST":
-        form = NoteForm(request.POST, instance=note)
+        form = NoteForm(request.POST, instance=note, key=key)
 
         if form.is_valid():
-            note = form.save()
+            note = store_note(form.save(commit=False), key)
 
             return _saved(redirect("read_note", note_pk=note.pk), str(note.pk))
     else:
-        form = NoteForm(instance=note)
+        form = NoteForm(instance=note, key=key)
 
     context = {
         "form": form,
@@ -227,6 +271,7 @@ def update_note(request, note_pk):
 
 
 @login_required
+@never_cache
 @require_http_methods(["GET", "HEAD", "POST"])
 def delete_note(request, note_pk):
     note = _get_owned_note_or_403(request, note_pk)
@@ -236,4 +281,7 @@ def delete_note(request, note_pk):
 
         return redirect("index")
 
+    # Deleting needs no key; while locked the note is shown as such.
+    if note.sealed:
+        open_note(note, current_key(request))
     return render(request, "notes/delete_note.html", {"note": note})

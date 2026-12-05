@@ -1,0 +1,15 @@
+{% extends "vault/page.html" %}
+{% block command %}vault/unlock{% endblock %}
+{% block heading %}vault --unlock{% endblock %}
+{% block body %}
+    <p class="small text-secondary mb-4">Type your password to read your private notes in this browser.</p>
+    <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ next }}" />
+        {% include "vault/fields.html" %}
+        <div class="term-actions">
+            <button type="submit" class="btn btn-sm btn-outline-success">[&gt;] unlock</button>
+            <a href="{% url 'index' %}" class="btn btn-sm btn-outline-secondary">[&lt;] cancel</a>
+        </div>
+    </form>
+{% endblock %}

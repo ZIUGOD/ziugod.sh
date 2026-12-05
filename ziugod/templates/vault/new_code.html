@@ -1,0 +1,14 @@
+{% extends "vault/page.html" %}
+{% block command %}vault/code{% endblock %}
+{% block heading %}vault --new-recovery-code{% endblock %}
+{% block body %}
+    <p class="small text-secondary mb-4">The code you have now stops working.</p>
+    <form method="post">
+        {% csrf_token %}
+        {% include "vault/fields.html" %}
+        <div class="term-actions">
+            <button type="submit" class="btn btn-sm btn-outline-warning">[~] new_code</button>
+            <a href="{% url 'vault' %}" class="btn btn-sm btn-outline-secondary">[&lt;] cancel</a>
+        </div>
+    </form>
+{% endblock %}

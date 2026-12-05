@@ -8,6 +8,7 @@ from django.utils import timezone
 from core import config
 from core.markdown import extract_tags
 from core.markdown.tags import TAG_MAX_LENGTH, with_parents
+from features.vault.models import Vault
 
 # Editable in core/config.py (or via environment variables).
 TITLE_MAX_LENGTH = config.NOTE_TITLE_MAX_LENGTH
@@ -36,6 +37,10 @@ def tag_names(content: str) -> list[str]:
     for key in extract_tags(content)[: config.NOTE_MAX_TAGS]:
         names.update(dict.fromkeys(with_parents(key)))
     return list(names)
+
+
+class PlaintextRefused(Exception):
+    """Something tried to store the readable text of an encrypted note."""
 
 
 class Tag(models.Model):
@@ -88,6 +93,11 @@ class Note(models.Model):
     # Kept in step with the content by save(); never edited by hand.
     tags = models.ManyToManyField(Tag, related_name="notes", editable=False)
 
+    # A sealed (encrypted) private note keeps its title and text here, leaving
+    # the columns above empty. Written only by features/vault/notes.py.
+    title_cipher = models.BinaryField(null=True, blank=True)
+    content_cipher = models.BinaryField(null=True, blank=True)
+
     class Meta:
         # "-pk" is a tie-breaker: without it, notes sharing the same
         # created_at could be duplicated/skipped across pages.
@@ -106,7 +116,8 @@ class Note(models.Model):
             ),
             models.UniqueConstraint(
                 fields=["author", "title"],
-                condition=models.Q(is_private=True),
+                # Sealed titles cannot be compared here: the form does it.
+                condition=models.Q(is_private=True, title_cipher__isnull=True),
                 name="notes_private_title_unique",
                 violation_error_message=DUPLICATE_TITLE,
             ),
@@ -116,13 +127,33 @@ class Note(models.Model):
         db_table = "notes"
 
     def __str__(self):
+        # Never the title of a private note: the admin shows this text, for
+        # instance when listing what deleting a user would remove.
+        if self.is_private:
+            return f"private note #{self.pk}"
         return self.title
 
+    @property
+    def sealed(self) -> bool:
+        return self.title_cipher is not None
+
     def save(self, *args, **kwargs):
+        self._refuse_plaintext()
         super().save(*args, **kwargs)
         fields = kwargs.get("update_fields")
         if fields is None or "content" in fields:
             self.sync_tags()
+
+    def _refuse_plaintext(self):
+        """A safety net: no code path may write the text of an encrypted note,
+        or of a private note whose author has a vault."""
+        if self.is_private:
+            if not (self.title or self.content):
+                return
+            if self.sealed or Vault.objects.filter(user_id=self.author_id).exists():
+                raise PlaintextRefused("Use features.vault.notes.store_note().")
+        elif self.sealed:
+            raise PlaintextRefused("A public note cannot stay encrypted.")
 
     def delete(self, *args, **kwargs):
         held = list(self.tags.values_list("pk", flat=True))
@@ -132,7 +163,8 @@ class Note(models.Model):
 
     def sync_tags(self):
         """File the note under the tags its text has now."""
-        names = tag_names(self.content)
+        # An encrypted note has no tags: their names would tell what it says.
+        names = [] if self.sealed else tag_names(self.content)
         held = dict(self.tags.values_list("name", "pk"))
         if set(names) == set(held):
             return

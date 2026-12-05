@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}— {% block command %}vault{% endblock %}{% endblock %}
+{% block head %}
+    <link rel="stylesheet" href="{% static 'registration/css/login.css' %}" />
+    <link rel="stylesheet" href="{% static 'core/css/password.css' %}" />
+    <script src="{% static 'core/js/password.js' %}" defer></script>
+{% endblock %}
+{% block main %}
+    <section class="container font-monospace" aria-labelledby="vault-title">
+        <div class="term-window login-window">
+            <div class="term-bar">
+                {% include "components/window_dots.html" %}
+                <span class="term-bar-label">vault://{{ site.hostname }} — private notes</span>
+            </div>
+            <div class="term-body">
+                <h1 id="vault-title" class="term-title">
+                    {% include "components/prompt.html" with who=user.username path="~" %}
+                    {% block heading %}vault --status{% endblock %}
+                </h1>
+                {% block body %}{% endblock %}
+            </div>
+        </div>
+    </section>
+{% endblock %}

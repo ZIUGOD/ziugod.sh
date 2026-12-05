@@ -1,0 +1,47 @@
+{% extends "vault/page.html" %}
+{% block body %}
+    <p class="mb-3">
+        status:
+        {% if not vault %}
+            <span class="text-warning">not set up</span>
+        {% elif unlocked %}
+            <span class="text-success">unlocked in this browser</span>
+        {% else %}
+            <span class="text-warning">locked</span>
+        {% endif %}
+    </p>
+    <p class="small text-secondary mb-4">
+        Titles and texts of private notes are stored encrypted with a key only your
+        password or your recovery code opens. Lose both and those notes are gone.
+    </p>
+    {% if readable %}
+        <p class="small text-warning mb-4">
+            {{ readable }} private note{{ readable|pluralize }} still stored as plain text:
+            {% if vault %}unlock{% else %}set up{% endif %} the vault to encrypt {{ readable|pluralize:"it,them" }}.
+        </p>
+    {% endif %}
+    <div class="term-actions mb-3">
+        {% if not vault %}
+            <a href="{% url 'vault_setup' %}" class="btn btn-sm btn-outline-success">[+] set_up_vault</a>
+        {% else %}
+            {% if unlocked %}
+                <form method="post" action="{% url 'vault_lock' %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-sm btn-outline-warning">[#] lock</button>
+                </form>
+                <a href="{% url 'vault_new_code' %}"
+                   class="btn btn-sm btn-outline-secondary">[~] new_recovery_code</a>
+            {% else %}
+                <a href="{% url 'vault_unlock' %}"
+                   class="btn btn-sm btn-outline-success">[&gt;] unlock</a>
+                <a href="{% url 'vault_recover' %}"
+                   class="btn btn-sm btn-outline-secondary">[?] use_recovery_code</a>
+            {% endif %}
+        {% endif %}
+    </div>
+    <div class="term-actions pt-3 term-divider">
+        <a href="{% url 'password_change' %}"
+           class="btn btn-sm btn-outline-secondary">[~] passwd</a>
+        <a href="{% url 'index' %}" class="btn btn-sm btn-outline-secondary">[&lt;] cd ..</a>
+    </div>
+{% endblock %}

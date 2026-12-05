@@ -131,6 +131,35 @@ BRAKE_MAX_ACTIONS = _int("BRAKE_MAX_ACTIONS", 15, minimum=1)  # clicks and submi
 BRAKE_WINDOW_SECONDS = _int("BRAKE_WINDOW_SECONDS", 10, minimum=1)  # ... within this
 BRAKE_FORM_WAIT_MS = _int("BRAKE_FORM_WAIT_MS", 10_000)  # before sending a form again
 
+# --- Passwords ----------------------------------------------------------------
+# Asked of every new or changed password (sign-in itself is untouched, and
+# passwords already set keep working). Django also refuses common passwords,
+# all-digit ones and those too similar to the user's name or e-mail.
+PASSWORD_MIN_LENGTH = _int("PASSWORD_MIN_LENGTH", 20, minimum=8)
+# Characters of each kind a password needs; 0 stops asking for that kind.
+PASSWORD_MIN_LOWERCASE = _int("PASSWORD_MIN_LOWERCASE", 1)
+PASSWORD_MIN_UPPERCASE = _int("PASSWORD_MIN_UPPERCASE", 1)
+PASSWORD_MIN_DIGITS = _int("PASSWORD_MIN_DIGITS", 1)
+PASSWORD_MIN_SYMBOLS = _int("PASSWORD_MIN_SYMBOLS", 1)  # spaces do not count
+# Different characters, so "Aa1!Aa1!Aa1!..." is not enough; 0 = no minimum.
+PASSWORD_MIN_UNIQUE = _int("PASSWORD_MIN_UNIQUE", 10)
+
+# --- Private notes ------------------------------------------------------------
+# Titles and texts of private notes are stored encrypted (features/vault). Each
+# user's key is locked by their password, through scrypt: the higher these
+# numbers, the dearer each guess for whoever steals the database, and the more
+# memory (about 1 KiB x 2^LOG2_N) and time a sign-in takes. A change applies the
+# next time a lock is written (new vault, password change, recovery).
+NOTES_KDF_LOG2_N = _int("NOTES_KDF_LOG2_N", 15, minimum=14)  # 15: 32 MiB
+NOTES_KDF_P = _int("NOTES_KDF_P", 3, minimum=1)
+
+# --- Content-Security-Policy ---------------------------------------------------
+# A header telling browsers what pages may load and run (core/csp.py), so that
+# injected text cannot run as a script. Report-only just lists the violations in
+# the browser console without blocking: for finding what a change would break.
+CSP_ENABLED = _bool("CSP_ENABLED", True)
+CSP_REPORT_ONLY = _bool("CSP_REPORT_ONLY", False)
+
 # --- Sign-in limits ------------------------------------------------------------
 # Layer 3, on the server (features/security). It costs a query on each sign-in
 # attempt and nothing on other pages.

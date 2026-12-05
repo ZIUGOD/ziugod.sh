@@ -20,6 +20,7 @@ SCRIPTS = (
     "core/js/palette.js",
     "core/js/drafts.js",
     "core/js/effects.js",
+    "core/js/password.js",
     "notes/js/read_note.js",
 )
 
@@ -121,8 +122,10 @@ class ToolsTests(TestCase):
                 )
 
     def test_colors_come_from_the_tokens(self):
-        css = (STATIC / "core" / "css" / "tools.css").read_text()
-        css = re.sub(r"/\*.*?\*/", "", css, flags=re.S)
+        for name in ("tools.css", "password.css"):
+            css = (STATIC / "core" / "css" / name).read_text()
+            css = re.sub(r"/\*.*?\*/", "", css, flags=re.S)
 
-        self.assertNotRegex(css, r"#[0-9a-fA-F]{3,8}\b")
-        self.assertNotRegex(css, r"rgba?\(\s*\d")
+            with self.subTest(style=name):
+                self.assertNotRegex(css, r"#[0-9a-fA-F]{3,8}\b")
+                self.assertNotRegex(css, r"rgba?\(\s*\d")

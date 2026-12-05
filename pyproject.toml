@@ -9,6 +9,7 @@ requires-python = ">=3.12"
 # Direct runtime dependencies only, with compatible ranges. Exact versions
 # (including transitive ones) are pinned in uv.lock. Add with `uv add <name>`.
 dependencies = [
+    "cryptography>=51.0.1",
     "django>=6.1.4,<6.2",
     "gunicorn>=27.0,<28",
     "linkify-it-py>=2.2.0,<3",

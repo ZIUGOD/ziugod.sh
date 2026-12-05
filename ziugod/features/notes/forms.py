@@ -1,6 +1,10 @@
 from django import forms  # type: ignore[import]
+from django.urls import reverse
+from django.utils.html import format_html
 
 from core import config
+from features.vault.models import Vault
+from features.vault.notes import title_in_use
 
 from .models import DUPLICATE_TITLE, STATUS_MAX_LENGTH, Note
 
@@ -33,15 +37,49 @@ class NoteForm(forms.ModelForm):
             ),
         }
 
+    def __init__(self, *args, key: bytes | None = None, **kwargs):
+        """`key` is the author's notes key, when their vault is unlocked."""
+        super().__init__(*args, **kwargs)
+        self.key = key
+
     def clean_title(self):
         """The title must be new among the notes the author can see. Private
         notes of other people are left out, so they are never revealed."""
         title = self.cleaned_data["title"]
         author = self.instance.author if self.instance.author_id else None
         others = Note.objects.visible_to(author).exclude(pk=self.instance.pk)
-        if others.filter(title=title).exists():
+        taken = others.filter(title=title).exists() or (
+            author is not None
+            and self.key is not None
+            and title_in_use(title, author, self.key, exclude_pk=self.instance.pk)
+        )
+        if taken:
             raise forms.ValidationError(DUPLICATE_TITLE)
         return title
+
+    def clean(self):
+        data = super().clean()
+        if data.get("is_private"):
+            problem = self._vault_problem()
+            if problem:
+                self.add_error("is_private", problem)
+        return data
+
+    def _vault_problem(self):
+        """Why a private note cannot be encrypted now, if it cannot."""
+        vault = Vault.objects.filter(user_id=self.instance.author_id).first()
+        if vault is None:
+            page, text = "vault_setup", "Private notes are encrypted: set up your"
+        elif not vault.holds(self.key):
+            page, text = "vault_unlock", "Your private notes are locked: unlock your"
+        else:
+            return None
+        # A new tab, so what was written here stays.
+        return format_html(
+            '{} <a href="{}" target="_blank" rel="noopener">vault</a>, then save again.',
+            text,
+            reverse(page),
+        )
 
 
 class StatusForm(forms.Form):

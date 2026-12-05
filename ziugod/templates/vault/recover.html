@@ -1,0 +1,18 @@
+{% extends "vault/page.html" %}
+{% block command %}vault/recover{% endblock %}
+{% block heading %}vault --recover{% endblock %}
+{% block body %}
+    <p class="small text-secondary mb-4">
+        If your password was reset, your private notes stayed locked with the old one.
+        The recovery code opens them. Choose a new password to lock them with.
+    </p>
+    <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ next }}" />
+        {% include "vault/fields.html" %}
+        <div class="term-actions">
+            <button type="submit" class="btn btn-sm btn-outline-success">[&gt;] recover</button>
+            <a href="{% url 'index' %}" class="btn btn-sm btn-outline-secondary">[&lt;] later</a>
+        </div>
+    </form>
+{% endblock %}

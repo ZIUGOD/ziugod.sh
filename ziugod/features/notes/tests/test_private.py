@@ -5,6 +5,7 @@ from django.test import TestCase
 from django.urls import reverse
 
 from features.notes.models import Note
+from features.vault.models import Vault
 
 
 class PrivateNoteTests(TestCase):
@@ -75,12 +76,14 @@ class PrivateNoteTests(TestCase):
 
     def test_create_and_publish(self):
         self.client.force_login(self.other)
+        Vault.create(self.other, "x")
+        self.client.post(reverse("vault_unlock"), {"password": "x"})
         self.client.post(
             reverse("create_note"),
             {"title": "Mine", "content": "x", "is_private": "on"},
         )
-        note = Note.objects.get(title="Mine")
-        self.assertTrue(note.is_private)
+        note = Note.objects.get(author=self.other)
+        self.assertTrue(note.is_private and note.sealed)
 
         self.client.post(
             self.url("update_note", note), {"title": "Mine", "content": "x"}

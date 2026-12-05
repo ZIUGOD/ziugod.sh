@@ -11,7 +11,8 @@
     {{ block.super }}
     <script src="{% static 'notes/js/read_note.js' %}" defer></script>
 {% endblock %}
-{% block title %}~/note/{{ note.pk }} · {{ note.title|markdown_plain }}{% endblock %}
+{# The browser keeps titles in its history: not those of private notes. #}
+{% block title %}~/note/{{ note.pk }} · {% if note.is_private %}private{% else %}{{ note.title|markdown_plain }}{% endif %}{% endblock %}
 {% block main %}
     <article class="container font-monospace" aria-labelledby="note-title">
         <div class="term-window">

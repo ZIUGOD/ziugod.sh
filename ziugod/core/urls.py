@@ -17,14 +17,23 @@ Including another URLconf
 
 from django.contrib import admin
 from django.urls import include, path
+from django.views.generic import RedirectView
 
 from .views import LoginView
 
 urlpatterns = [
+    # Changing one's own password from the admin goes to the site page, which
+    # also locks the private notes again with the new one.
+    path(
+        "admin/password_change/",
+        RedirectView.as_view(pattern_name="password_change"),
+    ),
     path("admin/", admin.site.urls),
     path("", include("features.notes.urls")),
     # Our login view wins over the one in the include below (first match).
     path("accounts/login/", LoginView.as_view(), name="login"),
+    # Vault pages and our password change, for the same reason.
+    path("accounts/", include("features.vault.urls")),
     # default django auth system. Includes login, logout, password_change and password_reset,
     path("accounts/", include("django.contrib.auth.urls")),
 ]

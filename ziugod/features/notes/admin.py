@@ -5,18 +5,20 @@ from .models import Note, Profile
 
 @admin.register(Note)
 class NoteAdmin(admin.ModelAdmin):
-    list_display = ("title", "author", "is_private", "created_at", "updated_at")
+    list_display = ("title", "author", "created_at", "updated_at")
     list_select_related = ("author",)
     list_per_page = 50
-    list_filter = ("is_private", "created_at", "updated_at")
+    list_filter = ("created_at", "updated_at")
     search_fields = ("title", "content")
     date_hierarchy = "created_at"
     show_full_result_count = False  # avoids an extra COUNT(*) on large tables
     raw_id_fields = ("author",)  # a <select> with every user does not scale
+    # Encrypting takes the author's key, which the admin does not have.
+    exclude = ("is_private",)
 
     def get_queryset(self, request):
-        # Private notes belong to their author alone, in the admin too.
-        return super().get_queryset(request).visible_to(request.user)
+        # Private notes are not handled here at all, not even one's own.
+        return super().get_queryset(request).filter(is_private=False)
 
 
 @admin.register(Profile)

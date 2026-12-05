@@ -35,6 +35,10 @@ import { tagCompletions } from "./tags.js";
 
 const SOURCE_MODE_KEY = "ziugod.editor.source";
 
+// The page's Content-Security-Policy only accepts the <style> elements CodeMirror
+// creates when they carry this value, taken from the tag that loaded the script.
+const STYLE_NONCE = document.currentScript?.nonce || "";
+
 const stale = (before, after) =>
     before.selection !== after.selection ||
     before.field(focusState) !== after.field(focusState) ||
@@ -191,6 +195,7 @@ function mount(field) {
     };
 
     const extensions = [
+        EditorView.cspNonce.of(STYLE_NONCE),
         focusState,
         EditorView.focusChangeEffect.of((_, focusing) => setFocus.of(focusing)),
         history(),
