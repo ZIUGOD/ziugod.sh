@@ -131,6 +131,18 @@ BRAKE_MAX_ACTIONS = _int("BRAKE_MAX_ACTIONS", 15, minimum=1)  # clicks and submi
 BRAKE_WINDOW_SECONDS = _int("BRAKE_WINDOW_SECONDS", 10, minimum=1)  # ... within this
 BRAKE_FORM_WAIT_MS = _int("BRAKE_FORM_WAIT_MS", 10_000)  # before sending a form again
 
+# --- Sign-in limits ------------------------------------------------------------
+# Layer 3, on the server (features/security). It costs a query on each sign-in
+# attempt and nothing on other pages.
+LOGIN_THROTTLE_ENABLED = _bool("LOGIN_THROTTLE_ENABLED", True)
+LOGIN_MAX_FAILURES = _int("LOGIN_MAX_FAILURES", 5, minimum=1)  # one address and name
+LOGIN_MAX_FAILURES_PER_ADDRESS = _int("LOGIN_MAX_FAILURES_PER_ADDRESS", 20, minimum=1)
+LOGIN_LOCK_MINUTES = _int("LOGIN_LOCK_MINUTES", 15, minimum=1)
+# Proxies in front of the app (nginx or a load balancer: 1). With 0 the visitor's
+# address is the one connecting; behind a proxy that would be the proxy itself,
+# and everybody would share one limit.
+TRUSTED_PROXIES = _int("TRUSTED_PROXIES", 0)
+
 # --- Living terminal effects --------------------------------------------------
 # Little animations that make the site feel switched on (static/core/js/effects.js).
 # They run entirely in the visitor's browser, on what the pages already carry:

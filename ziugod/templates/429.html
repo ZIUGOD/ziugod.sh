@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}— 429{% endblock %}
+{% block main %}
+    <section class="container font-monospace" aria-labelledby="error-title">
+        <div class="term-window term-window-danger">
+            <div class="term-bar">
+                {% include "components/window_dots.html" %}
+                <span class="term-bar-label">error://too-many-requests</span>
+            </div>
+            <div class="term-body">
+                <h1 id="error-title" class="term-title text-break">
+                    {% include "components/prompt.html" with who="guest" path="~" %}
+                    sleep {{ minutes }}m
+                </h1>
+                <p class="mb-1 text-danger" role="alert">Too many failed sign-ins [429]</p>
+                <p class="mb-4 small text-secondary">Try again in about {{ minutes }} minute{{ minutes|pluralize }}.</p>
+                <a href="{% url 'index' %}" class="btn btn-sm btn-outline-secondary">[cd ~]</a>
+            </div>
+        </div>
+    </section>
+{% endblock %}
