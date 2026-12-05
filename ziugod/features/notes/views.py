@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
@@ -8,6 +9,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_http_methods, require_safe
 
 from core import config
+from core.tools import SAVED_COOKIE
 
 from .forms import NoteForm, StatusForm
 from .models import Note, Profile
@@ -39,6 +41,19 @@ def _paginate(request, queryset):
             on_ends=config.PAGINATION_ON_ENDS,
         ),
     }
+
+
+def _saved(response, draft: str):
+    """Tell the browser the note is stored, so it drops its draft (drafts.js)."""
+    if config.DRAFTS_ENABLED:
+        response.set_cookie(
+            SAVED_COOKIE,
+            draft,
+            max_age=300,
+            secure=settings.SESSION_COOKIE_SECURE,
+            samesite="Lax",
+        )
+    return response
 
 
 @require_safe
@@ -130,7 +145,7 @@ def create_note(request):
             note.author = request.user
             note.save()
 
-            return redirect("read_note", note_pk=note.pk)
+            return _saved(redirect("read_note", note_pk=note.pk), "new")
     else:
         form = NoteForm()
 
@@ -168,7 +183,7 @@ def update_note(request, note_pk):
         if form.is_valid():
             note = form.save()
 
-            return redirect("read_note", note_pk=note.pk)
+            return _saved(redirect("read_note", note_pk=note.pk), str(note.pk))
     else:
         form = NoteForm(instance=note)
 

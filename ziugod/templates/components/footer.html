@@ -16,6 +16,12 @@
             notes.service: <span class="text-success" data-fx-status aria-live="polite">online</span>
             <span class="fx-latency" data-fx-latency aria-hidden="true"></span>
         </div>
+        {% if tools.palette %}
+            <button type="button"
+                    class="btn btn-sm btn-outline-secondary"
+                    data-palette-open
+                    hidden>[&gt;_] ctrl+k</button>
+        {% endif %}
         {% if effects.panel %}
             {% include "components/effects_panel.html" %}
         {% endif %}

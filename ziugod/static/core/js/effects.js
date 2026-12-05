@@ -100,55 +100,10 @@
 
     // ---- What the browser knows ------------------------------------------------
 
-    const SEEN = "ziugod.effects.seen";
-
     // How long this page really took to arrive (Navigation Timing).
     function pageTime() {
         const [timing] = performance.getEntriesByType("navigation");
         return timing ? Math.max(1, Math.round(timing.responseEnd - timing.requestStart)) : null;
-    }
-
-    // Reads the notes listed on this page and remembers them in this browser.
-    // "fresh" are the ones the home page shows for the first time.
-    function remembered() {
-        let saved = null;
-        try {
-            saved = JSON.parse(store.get("localStorage", SEEN));
-        } catch {
-            // Unreadable: start over.
-        }
-        const known = new Map((saved?.notes ?? []).map((note) => [note.id, note]));
-        const heading = document.querySelector("[data-fx-total]");
-        const home = heading?.dataset.fxPage === "1";
-        const profile = location.pathname.match(/^\/u\/([^/]+)/);
-        const shown = [...document.querySelectorAll(".note-entry")].flatMap((entry) => {
-            const id = Number(entry.querySelector(".note-link")?.pathname.match(/\d+/)?.[0]);
-            const title = entry.querySelector(".note-title")?.textContent.trim();
-            const author =
-                entry.querySelector(".note-author")?.textContent.trim() ??
-                (profile ? decodeURIComponent(profile[1]) : "");
-            return id && title ? [{ id, title, author }] : [];
-        });
-        const total = heading ? Number(heading.dataset.fxTotal) : (saved?.total ?? null);
-        const fresh = home && saved?.newest !== undefined ? shown.filter((note) => note.id > saved.newest) : [];
-        if (home) {
-            // Forget deleted notes: missing from the page that should list them.
-            const present = new Set(shown.map((note) => note.id));
-            const lowest = shown.length >= total ? 0 : Math.min(...shown.map((note) => note.id));
-            for (const id of known.keys()) {
-                if (id >= lowest && !present.has(id)) {
-                    known.delete(id);
-                }
-            }
-        }
-        for (const note of shown) {
-            known.set(note.id, note);
-        }
-        const notes = [...known.values()].sort((a, b) => b.id - a.id).slice(0, settings.seenNotes);
-        const newest = home ? Math.max(saved?.newest ?? 0, ...shown.map((note) => note.id)) : saved?.newest;
-        const at = heading ? Date.now() : saved?.at;
-        store.set("localStorage", SEEN, JSON.stringify({ notes, total, newest, at }));
-        return { notes, total, at, fresh };
     }
 
     let memory = { notes: [], total: null, fresh: [] };
@@ -323,34 +278,43 @@
 
     // ---- Avatar ----------------------------------------------------------------
 
-    // Floats while the browser is connected, goes gray and still when it is not,
-    // and the signal breaks up on news.
+    // It floats, and now and then the signal breaks up; news break it up too.
+    // Without network it goes gray and still.
     function avatar() {
         let unsubscribe = null;
-        let timer = 0;
+        let run = null;
         const link = () => document.querySelector(".avatar-link");
-        function glitch() {
-            window.clearTimeout(timer);
+        async function glitch(current) {
             link()?.classList.add("fx-glitch");
-            timer = window.setTimeout(() => link()?.classList.remove("fx-glitch"), 550);
+            await current.wait(550);
+            link()?.classList.remove("fx-glitch");
         }
         return {
             start() {
                 root.classList.add("fx-avatar");
+                const current = (run = timeline());
+                (async () => {
+                    // The first one comes early, so turning it on shows something.
+                    await current.wait(memory.fresh.length ? 600 : 2000);
+                    while (current.alive) {
+                        if (navigator.onLine) {
+                            await glitch(current);
+                        }
+                        await current.wait(settings.glitchSeconds * 1000 * between(0.5, 1.5));
+                    }
+                })();
                 unsubscribe = network.subscribe((up, changed) => {
                     root.classList.toggle("fx-avatar-down", !up);
                     if (changed) {
-                        glitch();
+                        link()?.classList.add("fx-glitch");
+                        window.setTimeout(() => link()?.classList.remove("fx-glitch"), 550);
                     }
                 });
-                if (memory.fresh.length) {
-                    timer = window.setTimeout(glitch, 600);
-                }
             },
             stop() {
                 unsubscribe?.();
                 unsubscribe = null;
-                window.clearTimeout(timer);
+                run?.stop();
                 root.classList.remove("fx-avatar", "fx-avatar-down");
                 link()?.classList.remove("fx-glitch");
             },
@@ -672,7 +636,7 @@
 
     document.addEventListener("DOMContentLoaded", () => {
         quiet = Boolean(document.querySelector("[data-md-editor]"));
-        memory = remembered();
+        memory = window.noteMemory ?? memory; // filled by memory.js
         if (offered("pulse")) {
             statusBoard();
         }

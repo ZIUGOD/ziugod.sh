@@ -246,6 +246,11 @@ function mount(field) {
         reflect();
     }
 
+    // Text put into the field by another script (a restored draft) is shown.
+    field.addEventListener("md-editor:set", () => {
+        view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: field.value } });
+    });
+
     // Clicking the field's <label> focuses the editor like it would the field.
     label?.addEventListener("click", () => view.focus());
     if (field.autofocus) {

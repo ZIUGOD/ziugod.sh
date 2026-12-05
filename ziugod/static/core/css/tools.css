@@ -1,0 +1,174 @@
+/* Reading and writing tools: command palette, drafts, table of contents and
+   reading bar. Colors come from the tokens in base.css only. */
+
+/* Command palette */
+
+.palette {
+    width: min(36rem, 92vw);
+    margin-top: 12vh;
+    padding: 0.75rem;
+    border: 0.0625rem solid rgba(var(--terminal-green-rgb), 0.55);
+    border-radius: 0.75rem;
+    background: var(--terminal-surface);
+    color: var(--terminal-text);
+    box-shadow:
+        0 1rem 3rem rgba(var(--terminal-black-rgb), 0.8),
+        0 0 1.5rem rgba(var(--terminal-purple-rgb), 0.2);
+}
+
+.palette::backdrop {
+    background: rgba(var(--terminal-black-rgb), 0.7);
+}
+
+.palette-input {
+    width: 100%;
+    padding: 0.5rem 0.25rem;
+    border: 0;
+    border-bottom: 0.0625rem dashed rgba(var(--terminal-green-rgb), 0.35);
+    background: transparent;
+    color: var(--terminal-text);
+    font: inherit;
+}
+
+.palette-input:focus {
+    border-bottom-color: var(--terminal-green);
+    outline: 0;
+}
+
+.palette-results {
+    max-height: 45vh;
+    margin: 0.5rem 0;
+    padding: 0;
+    overflow-y: auto;
+    list-style: none;
+}
+
+.palette-item {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.4rem 0.5rem;
+    border-radius: 0.45rem;
+    cursor: pointer;
+}
+
+.palette-item[aria-selected="true"] {
+    background: linear-gradient(90deg,
+            rgba(var(--terminal-green-rgb), 0.18),
+            rgba(var(--terminal-purple-rgb), 0.16));
+    box-shadow: inset 0 0 0 0.0625rem rgba(var(--terminal-green-rgb), 0.55);
+}
+
+.palette-label {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.palette-hint {
+    flex: none;
+    max-width: 45%;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    color: var(--terminal-muted);
+    font-size: 0.78rem;
+}
+
+.palette-empty {
+    padding: 0.4rem 0.5rem;
+    color: var(--terminal-amber);
+}
+
+.palette-note {
+    margin: 0;
+    color: var(--terminal-muted);
+    font-size: 0.7rem;
+}
+
+/* Drafts */
+
+.draft-note {
+    margin: 0 0 0.75rem;
+    color: var(--terminal-muted);
+}
+
+.draft-note:empty {
+    display: none;
+}
+
+.draft-note.is-offer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.6rem 0.75rem;
+    border: 0.0625rem solid rgba(var(--terminal-amber-rgb), 0.4);
+    border-radius: 0.45rem;
+    color: var(--terminal-amber);
+}
+
+.draft-note.is-offer>span {
+    flex: 1 1 14rem;
+}
+
+/* Table of contents */
+
+.note-toc {
+    margin-bottom: 1.5rem;
+    padding: 0.6rem 0.85rem;
+    border: 0.0625rem dashed rgba(var(--terminal-purple-rgb), 0.35);
+    border-radius: 0.45rem;
+}
+
+.note-toc-summary {
+    color: var(--terminal-green);
+    cursor: pointer;
+}
+
+.note-toc[open]>.note-toc-summary {
+    margin-bottom: 0.4rem;
+}
+
+.note-toc-row {
+    display: flex;
+}
+
+.note-toc-lines {
+    flex: none;
+    white-space: pre;
+    color: var(--terminal-muted);
+}
+
+.note-toc-link {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    color: var(--terminal-cyan);
+    text-decoration: none;
+}
+
+.note-toc-link:hover,
+.note-toc-link:focus-visible {
+    color: var(--terminal-purple-soft);
+    text-decoration: underline;
+}
+
+/* Reading progress, at the top of the window. */
+
+.reading-bar {
+    position: fixed;
+    top: 0;
+    left: 50%;
+    z-index: 40;
+    max-width: 100vw;
+    padding: 0.2rem 0.75rem;
+    transform: translateX(-50%);
+    border: 0.0625rem solid rgba(var(--terminal-green-rgb), 0.35);
+    border-top: 0;
+    border-radius: 0 0 0.5rem 0.5rem;
+    background: var(--terminal-surface);
+    color: var(--terminal-green);
+    font-size: 0.72rem;
+    white-space: nowrap;
+    pointer-events: none;
+}

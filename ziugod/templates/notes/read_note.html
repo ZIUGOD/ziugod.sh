@@ -7,6 +7,10 @@
         <script src="{% static 'core/js/math.js' %}" defer></script>
     {% endif %}
 {% endblock %}
+{% block scripts %}
+    {{ block.super }}
+    <script src="{% static 'notes/js/read_note.js' %}" defer></script>
+{% endblock %}
 {% block title %}~/note/{{ note.pk }} · {{ note.title|markdown_plain }}{% endblock %}
 {% block main %}
     <article class="container font-monospace" aria-labelledby="note-title">

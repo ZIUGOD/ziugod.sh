@@ -51,6 +51,21 @@ The look is dark, phosphor green, with violet, cyan, amber and red as accents. I
 - **Accessible.** Skip link on every page, a single `<main>` landmark, labelled navigation, visible keyboard focus, `prefers-reduced-motion` respected, and decorative glyphs hidden from assistive technology.
 - **Careful with destruction.** The delete button stays disabled for a moment after the page loads, and the page states what will be removed.
 
+## Reading and writing tools
+
+They run in the browser and add no request or query.
+
+| Tool | What it does | Switch |
+| --- | --- | --- |
+| Table of contents | A note with headings gets a clickable `tree` of them | `NOTE_TOC_ENABLED` |
+| Reading bar | `[#####-----] 52% · ~2 min left` while a long note scrolls, and the reading time with the note's counts | `READING_BAR_ENABLED` |
+| Drafts | Text typed in a note form is kept in the browser until the server confirms the save, then offered back if it was lost | `DRAFTS_ENABLED` |
+| Command palette | `ctrl+k` (or the footer button) finds commands, sections of the open note and notes | `PALETTE_ENABLED` |
+
+- **The palette only finds notes this browser has seen** in a list or opened. Searching all of them would mean asking the server.
+- **Drafts stay on that browser,** per user. A draft is never applied without a click, logging out erases them all, and they expire after `DRAFT_MAX_AGE_DAYS`.
+- Inside the content editor `ctrl+k` still inserts a link.
+
 ## Living terminal
 
 Small things that move by themselves, so the site feels switched on. **They run entirely in the visitor's browser** and add no request, route or database query: they use what the pages already carry.
@@ -59,7 +74,7 @@ Small things that move by themselves, so the site feels switched on. **They run 
 | --- | --- | --- |
 | `idle_terminal` | A footer terminal types `uptime`, `ls`, `date`, `fortune` and friends, about this page and the notes this browser has seen | `EFFECT_IDLE_TERMINAL` |
 | `heartbeat` | The service dot beats; the footer shows the page load time, or `no network` | `EFFECT_PULSE` |
-| `avatar` | The header image floats, glitches when the home page shows a new note, and turns gray without network | `EFFECT_AVATAR` |
+| `avatar` | The header image floats and glitches now and then (and for a new note), and turns gray without network | `EFFECT_AVATAR` |
 | `boot` | Note lists load like a boot, once per browser session | `EFFECT_BOOT` |
 | `rain` | The titles this browser has seen fall behind the page | `EFFECT_RAIN` |
 

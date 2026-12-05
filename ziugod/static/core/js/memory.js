@@ -1,0 +1,95 @@
+// The notes this browser has seen, read from the pages it has shown and kept in
+// localStorage. The command palette searches them and the effects talk about
+// them. Nothing is asked from the server.
+(() => {
+    "use strict";
+
+    const SEEN = "ziugod.effects.seen";
+    const source = document.getElementById("tool-settings");
+    if (!source) {
+        return;
+    }
+    const settings = JSON.parse(source.textContent);
+
+    function read() {
+        try {
+            return JSON.parse(window.localStorage.getItem(SEEN));
+        } catch {
+            return null; // unreadable or blocked: start over
+        }
+    }
+
+    const noteId = (path) => Number(path?.match(/\d+/)?.[0]);
+    const textOf = (element) => element?.textContent.trim();
+    // Creation time, from the <time> the page shows. Ids need not follow it
+    // (imported or seeded notes), so the dates decide what is newer.
+    const createdIn = (element) => Date.parse(element?.querySelector("time")?.dateTime) || 0;
+
+    // Notes in the list on this page (home or a profile).
+    function listed(known) {
+        const profile = location.pathname.match(/^\/u\/([^/]+)/);
+        return [...document.querySelectorAll(".note-entry")].flatMap((entry) => {
+            const id = noteId(entry.querySelector(".note-link")?.pathname);
+            const title = textOf(entry.querySelector(".note-title"));
+            const author =
+                textOf(entry.querySelector(".note-author")) ??
+                (profile ? decodeURIComponent(profile[1]) : known.get(id)?.author);
+            return id && title ? [{ id, title, author: author ?? "", created: createdIn(entry) }] : [];
+        });
+    }
+
+    // The note being read.
+    function opened() {
+        const title = textOf(document.querySelector("#note-title .md-inline"));
+        if (!title) {
+            return [];
+        }
+        const author = textOf(document.querySelector(".note-byline")) ?? "";
+        const created = createdIn(document.querySelector(".note-header"));
+        return [{ id: noteId(location.pathname), title, author, created }];
+    }
+
+    // "fresh" are the notes the home page shows for the first time.
+    function remember() {
+        const saved = read();
+        const known = new Map((saved?.notes ?? []).map((note) => [note.id, note]));
+        const heading = document.querySelector("[data-fx-total]");
+        const home = heading?.dataset.fxPage === "1";
+        const shown = listed(known);
+        const total = heading ? Number(heading.dataset.fxTotal) : (saved?.total ?? null);
+        const fresh = home && saved?.latest !== undefined ? shown.filter((note) => note.created > saved.latest) : [];
+        if (home) {
+            // Forget deleted notes: missing from the page that should list them.
+            const present = new Set(shown.map((note) => note.id));
+            const complete = shown.length >= total;
+            const oldest = Math.min(...shown.map((note) => note.created));
+            for (const [id, note] of known) {
+                // Same minute as the oldest one shown: it may be on page 2.
+                if ((complete || note.created > oldest) && !present.has(id)) {
+                    known.delete(id);
+                }
+            }
+        }
+        const current = opened();
+        for (const note of [...shown, ...current]) {
+            known.set(note.id, note);
+        }
+        // The newest notes, and always the one being read.
+        const kept = new Set(current.map((note) => note.id));
+        const newestFirst = (a, b) => (b.created ?? 0) - (a.created ?? 0) || b.id - a.id;
+        const notes = [...known.values()]
+            .sort((a, b) => kept.has(b.id) - kept.has(a.id) || newestFirst(a, b))
+            .slice(0, settings.seenNotes)
+            .sort(newestFirst);
+        const latest = home ? Math.max(saved?.latest ?? 0, ...shown.map((note) => note.created)) : saved?.latest;
+        const at = heading ? Date.now() : saved?.at;
+        try {
+            window.localStorage.setItem(SEEN, JSON.stringify({ notes, total, latest, at }));
+        } catch {
+            // Not remembered; this page still knows them.
+        }
+        return { notes, total, at, fresh };
+    }
+
+    window.noteMemory = remember();
+})();

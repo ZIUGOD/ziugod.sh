@@ -96,6 +96,23 @@ MARKDOWN_MAX_WIKILINKS = _int("MARKDOWN_MAX_WIKILINKS", 200)
 # --- UI behaviour -----------------------------------------------------------
 DELETE_CONFIRM_DELAY_MS = _int("DELETE_CONFIRM_DELAY_MS", 1750)
 
+# --- Reading and writing tools ------------------------------------------------
+# Browser-only helpers (static/core/js and static/notes/js): no extra request or
+# query. Each can be turned off.
+NOTE_TOC_ENABLED = _bool("NOTE_TOC_ENABLED", True)  # table of contents of a note
+NOTE_TOC_MIN_HEADINGS = _int("NOTE_TOC_MIN_HEADINGS", 2, minimum=1)
+READING_BAR_ENABLED = _bool("READING_BAR_ENABLED", True)  # progress while reading
+READING_BAR_CELLS = _int("READING_BAR_CELLS", 20, minimum=5)
+READING_WORDS_PER_MINUTE = _int("READING_WORDS_PER_MINUTE", 220, minimum=1)
+DRAFTS_ENABLED = _bool("DRAFTS_ENABLED", True)  # unsaved text kept in the browser
+DRAFT_SAVE_MS = _int("DRAFT_SAVE_MS", 1000, minimum=200)
+DRAFT_MAX_AGE_DAYS = _int("DRAFT_MAX_AGE_DAYS", 7, minimum=1)
+PALETTE_ENABLED = _bool("PALETTE_ENABLED", True)  # ctrl+k command palette
+PALETTE_MAX_RESULTS = _int("PALETTE_MAX_RESULTS", 30, minimum=1)
+# Notes each browser remembers from the pages it has shown (titles and authors),
+# for the palette and the effects.
+SEEN_NOTES = _int("SEEN_NOTES", 100, minimum=1)
+
 # --- Living terminal effects --------------------------------------------------
 # Little animations that make the site feel switched on (static/core/js/effects.js).
 # They run entirely in the visitor's browser, on what the pages already carry:
@@ -110,9 +127,6 @@ EFFECT_PULSE = _bool("EFFECT_PULSE", True)  # the service dot beats
 EFFECT_AVATAR = _bool("EFFECT_AVATAR", True)  # header image floats and glitches
 EFFECT_BOOT = _bool("EFFECT_BOOT", True)  # lists "boot" once per browser session
 EFFECT_RAIN = _bool("EFFECT_RAIN", True)  # titles seen so far falling behind
-
-# Notes the browser remembers from the lists it has shown (titles and authors).
-SEEN_NOTES = _int("SEEN_NOTES", 20, minimum=1)
 
 # Idle terminal: time per typed character and rest between two commands.
 IDLE_TERMINAL_TYPING_MS = _int("IDLE_TERMINAL_TYPING_MS", 70, minimum=1)
@@ -130,6 +144,8 @@ IDLE_TERMINAL_PHRASES = [
     ).split("|")
     if phrase.strip()
 ]
+# Average seconds between two glitches of the avatar.
+AVATAR_GLITCH_SECONDS = _int("AVATAR_GLITCH_SECONDS", 9, minimum=1)
 # Boot: time per typed character and delay between two lines appearing.
 BOOT_TYPING_MS = _int("BOOT_TYPING_MS", 45, minimum=1)
 BOOT_LINE_MS = _int("BOOT_LINE_MS", 90, minimum=1)

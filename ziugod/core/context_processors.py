@@ -1,12 +1,14 @@
-"""Expose values from `core.config` to every template as `site` and `effects`."""
+"""Expose values from `core.config` to every template as `site`, `effects` and `tools`."""
 
 from core import config
 from core.effects import page_effects
+from core.tools import page_tools
 
 
 def site(request):
     return {
         "effects": page_effects(request),
+        "tools": page_tools(request),
         "site": {
             "name": config.SITE_NAME,
             "tagline": config.SITE_TAGLINE,

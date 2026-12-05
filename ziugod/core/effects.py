@@ -11,7 +11,7 @@ from core import config
 EFFECTS = (
     ("idle", "EFFECT_IDLE_TERMINAL", "idle_terminal", "the footer types commands"),
     ("pulse", "EFFECT_PULSE", "heartbeat", "beats while you are connected"),
-    ("avatar", "EFFECT_AVATAR", "avatar", "floats, glitches on news"),
+    ("avatar", "EFFECT_AVATAR", "avatar", "floats and glitches"),
     ("boot", "EFFECT_BOOT", "boot", "lists load like a boot"),
     ("rain", "EFFECT_RAIN", "rain", "note titles you saw, falling"),
 )
@@ -43,7 +43,7 @@ def page_effects(request) -> dict | None:
         "settings": {
             "effects": available,
             "user": user.get_username() if user and user.is_authenticated else "guest",
-            "seenNotes": config.SEEN_NOTES,
+            "glitchSeconds": config.AVATAR_GLITCH_SECONDS,
             "typingMs": config.IDLE_TERMINAL_TYPING_MS,
             "pauseMs": config.IDLE_TERMINAL_PAUSE_MS,
             "phrases": config.IDLE_TERMINAL_PHRASES,

@@ -55,7 +55,7 @@
                             <span class="admin-console-prompt" aria-hidden="true">$</span> sudo ./admin_console
                         </a>
                     {% endif %}
-                    <form method="post" action="{% url 'logout' %}">
+                    <form method="post" action="{% url 'logout' %}" data-clear-drafts>
                         {% csrf_token %}
                         <button type="submit" class="btn btn-sm btn-outline-danger">[x] logout</button>
                     </form>

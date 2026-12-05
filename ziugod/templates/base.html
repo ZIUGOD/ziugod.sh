@@ -18,6 +18,11 @@
         <link rel="stylesheet" href="{% static 'core/css/base.css' %}" />
         <link rel="stylesheet" href="{% static 'core/css/terminal.css' %}" />
         <link rel="stylesheet" href="{% static 'core/css/markdown.css' %}" />
+        <link rel="stylesheet" href="{% static 'core/css/tools.css' %}" />
+        {{ tools|json_script:"tool-settings" }}
+        <script src="{% static 'core/js/memory.js' %}" defer></script>
+        <script src="{% static 'core/js/palette.js' %}" defer></script>
+        <script src="{% static 'core/js/drafts.js' %}" defer></script>
         {% if effects %}
             <link rel="stylesheet" href="{% static 'core/css/effects.css' %}" />
             {{ effects.settings|json_script:"fx-settings" }}

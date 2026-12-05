@@ -21,7 +21,10 @@
                     {% include "components/prompt.html" with who=user.username path="~/notes" %}
                     nano note_{{ note.pk }}.txt
                 </h1>
-                <form method="post" class="term-form">
+                <form method="post"
+                      class="term-form"
+                      data-draft="{{ note.pk }}"
+                      {% if form.errors %}data-draft-rejected="true"{% endif %}>
                     {% csrf_token %}
                     <div class="term-field">
                         <label for="{{ form.title.id_for_label }}" class="form-label">title=</label>
