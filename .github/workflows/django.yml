@@ -10,6 +10,29 @@ permissions:
   contents: read
 
 jobs:
+  lint:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          enable-cache: true
+
+      - name: Install dependencies
+        run: uv sync --locked
+
+      - name: Lint Python (ruff)
+        run: uv run ruff check .
+
+      - name: Check Python formatting (ruff)
+        run: uv run ruff format --check .
+
+      - name: Lint templates (djlint)
+        working-directory: ziugod
+        run: uv run djlint templates --check
+
   test:
     runs-on: ubuntu-latest
     strategy:
@@ -26,34 +49,24 @@ jobs:
       SECRET_KEY: ci-only-insecure-key
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - name: Set up Python ${{ matrix.python-version }}
-        uses: actions/setup-python@v5
+      - uses: astral-sh/setup-uv@v10.4.2
         with:
           python-version: ${{ matrix.python-version }}
-          cache: pip
-          cache-dependency-path: |
-            requirements.txt
-            requirements-dev.txt
+          enable-cache: true
 
       - name: Install dependencies
-        working-directory: .
-        run: |
-          python -m pip install --upgrade pip
-          pip install -r requirements-dev.txt
+        run: uv sync --locked
 
       - name: Django system check
-        run: python manage.py check
+        run: uv run python manage.py check
 
       - name: Check for missing migrations
-        run: python manage.py makemigrations --check --dry-run
+        run: uv run python manage.py makemigrations --check --dry-run
 
       - name: Run tests
-        run: python manage.py test
-
-      - name: Lint templates (djlint)
-        run: djlint templates --check
+        run: uv run python manage.py test
 
   deploy-check:
     runs-on: ubuntu-latest
@@ -67,27 +80,25 @@ jobs:
       DJANGO_SETTINGS_MODULE: core.settings.production
       SECRET_KEY: ci-only-insecure-key-that-is-long-enough-to-pass-the-deploy-check-0123456789
       ALLOWED_HOSTS: example.com
+      # `uv run` must not add the dev group back: this job mirrors the image.
+      UV_NO_DEV: "1"
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-python@v5
+      - uses: astral-sh/setup-uv@v10.4.2
         with:
           python-version: "3.13"
-          cache: pip
-          cache-dependency-path: requirements.txt
+          enable-cache: true
 
-      - name: Install dependencies
-        working-directory: .
-        run: |
-          python -m pip install --upgrade pip
-          pip install -r requirements.txt
+      - name: Install runtime dependencies
+        run: uv sync --locked
 
       - name: Deployment check
-        run: python manage.py check --deploy --fail-level WARNING
+        run: uv run python manage.py check --deploy --fail-level WARNING
 
       - name: Collect static files
-        run: python manage.py collectstatic --noinput
+        run: uv run python manage.py collectstatic --noinput
 
   editor-bundle:
     # The editor bundle is committed so deploys need no Node. This job fails
@@ -99,18 +110,18 @@ jobs:
         working-directory: editor
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
-          node-version: "22"
+          node-version-file: .nvmrc
           cache: npm
           cache-dependency-path: editor/package-lock.json
 
       - name: Install editor dependencies
         run: npm ci --no-audit --no-fund
 
-      - name: Test the editor decorations
+      - name: Test the editor
         run: npm test
 
       - name: Rebuild the bundle
@@ -118,4 +129,4 @@ jobs:
 
       - name: Fail if the committed bundle is stale
         working-directory: .
-        run: git diff --exit-code -- ziugod/static/core/js/editor.js
+        run: git diff --exit-code -- ziugod/static/core/js/editor.js ziugod/static/core/js/math.js ziugod/static/vendor/temml

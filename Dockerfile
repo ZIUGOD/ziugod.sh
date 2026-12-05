@@ -1,17 +1,34 @@
+# syntax=docker/dockerfile:1
+
+# ---- Dependencies -----------------------------------------------------------
+# Installed with uv from the lockfile, in a separate stage so uv itself and its
+# cache never reach the final image.
+FROM python:3.13-slim AS dependencies
+
+COPY --from=ghcr.io/astral-sh/uv:0.13.13 /uv /bin/uv
+
+ENV UV_PROJECT_ENVIRONMENT=/opt/venv \
+    UV_COMPILE_BYTECODE=1 \
+    UV_LINK_MODE=copy \
+    UV_PYTHON_DOWNLOADS=never
+
+WORKDIR /build
+COPY pyproject.toml uv.lock ./
+RUN uv sync --locked --no-dev --no-cache
+
+# ---- Application ------------------------------------------------------------
 FROM python:3.13-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
-    PIP_NO_CACHE_DIR=1 \
+    PATH=/opt/venv/bin:$PATH \
     DJANGO_SETTINGS_MODULE=core.settings.production \
     DATABASE_PATH=/data/db.sqlite3 \
     PORT=8000
 
+COPY --from=dependencies /opt/venv /opt/venv
+
 WORKDIR /app
-
-COPY requirements.txt .
-RUN pip install -r requirements.txt
-
 COPY ziugod/ ./
 
 # Static files are built into the image. The production settings refuse to

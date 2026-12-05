@@ -23,7 +23,7 @@ ziugod/staticfiles
 .idea
 docs
 README.md
-requirements-dev.txt
+.ruff_cache
 Dockerfile
 .dockerignore
 editor

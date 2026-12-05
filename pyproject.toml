@@ -1,0 +1,49 @@
+[project]
+name = "ziugod"
+version = "1.1.0"
+description = "A personal notes system with a terminal soul, built with Django."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.12"
+
+# Direct runtime dependencies only, with compatible ranges. Exact versions
+# (including transitive ones) are pinned in uv.lock. Add with `uv add <name>`.
+dependencies = [
+    "django>=6.1.4,<6.2",
+    "gunicorn>=27.0,<28",
+    "linkify-it-py>=2.2,<3",
+    "markdown-it-py>=4.3,<5",
+    "mdit-py-plugins>=0.5,<0.7",
+    "pygments>=2.21,<3",
+    "python-dotenv>=1.2.4,<2",
+    "whitenoise>=6.12,<7",
+]
+
+[dependency-groups]
+# Installed by `uv sync`; left out of the container image (`--no-dev`).
+dev = [
+    "djlint>=1.54,<2",
+    "ruff>=0.17,<0.18",
+]
+
+[tool.uv]
+# This is an application, not a library: install the dependencies, not itself.
+package = false
+
+[tool.ruff]
+target-version = "py312"
+extend-exclude = ["**/migrations"]
+src = ["ziugod"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B"]
+# Line length is the formatter's job; long SVG/URL/help strings are allowed.
+ignore = ["E501"]
+
+[tool.ruff.lint.per-file-ignores]
+# Django settings modules build on `from .base import *` by design.
+"ziugod/core/settings/*.py" = ["F403", "F405"]
+
+[tool.djlint]
+profile = "django"
+indent = 4
