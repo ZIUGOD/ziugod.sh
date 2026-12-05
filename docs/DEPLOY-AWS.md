@@ -6,7 +6,7 @@ Status: the project is deployment-ready (container image, health check, environm
 
 | Piece | File | Notes |
 | --- | --- | --- |
-| Container image | `Dockerfile` | Python 3.13 slim, non-root user, static files collected at build time |
+| Container image | `Dockerfile` | Python 3.15 slim, non-root user, static files collected at build time |
 | Entrypoint | `docker/entrypoint.sh` | Runs migrations, then Gunicorn in the foreground |
 | Health check | `GET /healthz/` | Returns `200 ok`, no database access, works with any Host header and over plain HTTP, so load balancers can probe it |
 | Config | environment variables | See `.env.example`; the environment always overrides defaults |

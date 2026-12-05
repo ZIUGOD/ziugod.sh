@@ -38,7 +38,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        python-version: ["3.12", "3.13"]
+        python-version: ["3.12", "3.13", "3.14", "3.15"]
 
     defaults:
       run:
@@ -88,7 +88,7 @@ jobs:
 
       - uses: astral-sh/setup-uv@v10.4.2
         with:
-          python-version: "3.13"
+          python-version: "3.15"
           enable-cache: true
 
       - name: Install runtime dependencies

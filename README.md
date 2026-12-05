@@ -146,7 +146,7 @@ The create, edit and status pages use a live editor: formatting appears as you t
 | Static files | WhiteNoise with compressed, hashed file names |
 | Serving | Gunicorn |
 | Dependencies | uv with a lockfile; npm with a lockfile for the editor |
-| Quality | Django tests, editor tests in Node, `ruff`, `djlint`, Django deployment checks, GitHub Actions on Python 3.12 and 3.13 |
+| Quality | Django tests, editor tests in Node, `ruff`, `djlint`, Django deployment checks, GitHub Actions on Python 3.12 to 3.15 |
 
 ### Project layout
 

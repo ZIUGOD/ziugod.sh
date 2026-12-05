@@ -3,7 +3,7 @@
 # ---- Dependencies -----------------------------------------------------------
 # Installed with uv from the lockfile, in a separate stage so uv itself and its
 # cache never reach the final image.
-FROM python:3.13-slim AS dependencies
+FROM python:3.15-slim AS dependencies
 
 COPY --from=ghcr.io/astral-sh/uv:0.13.13 /uv /bin/uv
 
@@ -17,7 +17,7 @@ COPY pyproject.toml uv.lock ./
 RUN uv sync --locked --no-dev --no-cache
 
 # ---- Application ------------------------------------------------------------
-FROM python:3.13-slim
+FROM python:3.15-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
