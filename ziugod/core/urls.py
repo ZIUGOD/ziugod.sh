@@ -16,12 +16,15 @@ Including another URLconf
 """
 
 from django.contrib import admin
-from django.urls import path, include
-from django.contrib.auth import views
+from django.urls import include, path
+
+from .views import LoginView
 
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("", include("features.notes.urls")),
+    # Our login view wins over the one in the include below (first match).
+    path("accounts/login/", LoginView.as_view(), name="login"),
     # default django auth system. Includes login, logout, password_change and password_reset,
     path("accounts/", include("django.contrib.auth.urls")),
 ]
